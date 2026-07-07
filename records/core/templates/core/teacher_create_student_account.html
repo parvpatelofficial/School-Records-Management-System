@@ -1,0 +1,137 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Create Student Account{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:teacher_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">🔐 Create Student Account</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Select class → Select student → Confirm → Create username & password</p>
+
+    {# Step Indicator #}
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem; justify-content: center; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: {% if step >= 1 %}#2563eb{% else %}#e5e7eb{% endif %}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">1</div>
+            <span style="color: {% if step >= 1 %}#2563eb{% else %}#6b7280{% endif %}; font-weight: 600;">Class</span>
+        </div>
+        <div style="width: 30px; background: {% if step >= 2 %}#2563eb{% else %}#e5e7eb{% endif %}; height: 2px; margin: 20px 0; align-self: center;"></div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: {% if step >= 2 %}#2563eb{% else %}#e5e7eb{% endif %}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">2</div>
+            <span style="color: {% if step >= 2 %}#2563eb{% else %}#6b7280{% endif %}; font-weight: 600;">Student</span>
+        </div>
+        <div style="width: 30px; background: {% if step >= 3 %}#2563eb{% else %}#e5e7eb{% endif %}; height: 2px; margin: 20px 0; align-self: center;"></div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: {% if step >= 3 %}#2563eb{% else %}#e5e7eb{% endif %}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">3</div>
+            <span style="color: {% if step >= 3 %}#2563eb{% else %}#6b7280{% endif %}; font-weight: 600;">Create</span>
+        </div>
+    </div>
+
+    {% if step == 1 %}
+        {# Step 1: Select Class #}
+        <div class="dashboard-card" style="max-width: 560px;">
+            <h2 style="margin: 0 0 1.5rem; color: var(--blue-800); font-size: 1.1rem;">📚 Step 1: Select Class</h2>
+            
+            {% if classes %}
+                <div style="display: grid; grid-template-columns: 1fr; gap: 0.75rem;">
+                    {% for class in classes %}
+                        <a href="?class_id={{ class.id }}&step=2" class="btn-link" style="display: block; background: #f3f4f6; border: 2px solid #e5e7eb; color: #1f2937; padding: 1rem; border-radius: var(--radius); font-weight: 600; text-decoration: none; text-align: left; transition: all 0.3s;">
+                            🏫 {{ class.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="padding: 2rem; background: var(--bg-soft); border-radius: var(--radius); text-align: center;">
+                    <p style="margin: 0; color: var(--text-muted);">You have no classes assigned yet. Contact your principal.</p>
+                </div>
+            {% endif %}
+        </div>
+
+    {% elif step == 2 %}
+        {# Step 2: Select Student #}
+        <div class="dashboard-card" style="max-width: 560px;">
+            <h2 style="margin: 0 0 1.5rem; color: var(--blue-800); font-size: 1.1rem;">👤 Step 2: Select Student</h2>
+            <p style="margin: 0 0 1rem; color: var(--text-muted); font-size: 0.95rem;">Class: <strong style="color: #1f2937;">{{ selected_class.name }}</strong></p>
+            
+            {% if students %}
+                <div class="dashboard-card" style="background: white; border: 1px solid var(--border); padding: 0;">
+                    <div style="display: grid; grid-template-columns: 1fr; gap: 0; border-radius: var(--radius); overflow: hidden;">
+                        {% for student in students %}
+                            <a href="?class_id={{ class_id }}&student_id={{ student.id }}&step=3" style="display: flex; align-items: center; gap: 1rem; padding: 1rem; border-bottom: 1px solid var(--border); text-decoration: none; color: #1f2937; transition: all 0.3s;"
+                               onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background='white'">
+                                <div style="flex-grow: 1;">
+                                    <p style="margin: 0; font-weight: 600;">{{ student.name }}</p>
+                                    <p style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-muted);">Roll: {{ student.roll_number|default:"—" }}</p>
+                                </div>
+                                <span style="color: #2563eb; font-weight: 600;">→</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div style="padding: 2rem; background: var(--bg-soft); border-radius: var(--radius); text-align: center;">
+                    <p style="margin: 0; color: var(--text-muted);">All students in this class already have accounts.</p>
+                </div>
+            {% endif %}
+
+            <a href="{% url 'core:teacher_create_student_account' %}" style="display: inline-block; margin-top: 1rem; padding: 0.6rem 1.2rem; background: #e5e7eb; color: #1f2937; border-radius: var(--radius); text-decoration: none; font-weight: 600;">← Back to Class Selection</a>
+        </div>
+
+    {% elif step == 3 %}
+        {# Step 3: Create Account #}
+        <div class="dashboard-card" style="max-width: 560px;">
+            <h2 style="margin: 0 0 1.5rem; color: var(--blue-800); font-size: 1.1rem;">🔒 Step 3: Create Credentials</h2>
+            
+            <div style="background: #eff6ff; border: 2px solid var(--blue-300); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.5rem;">
+                <p style="margin: 0; font-size: 0.95rem; color: var(--blue-900);">
+                    <strong>Class:</strong> {{ selected_class.name }}<br>
+                    <strong>Student:</strong> {{ selected_student.name }} (Roll: {{ selected_student.roll_number|default:"—" }})
+                </p>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <ul class="form-errors">
+                        {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="id_username">📝 Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Unique identifier for the student to login.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_password">🔐 Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<span class="field-error">{{ form.password.errors.0 }}</span>{% endif %}
+                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Secure password for the student account. Share carefully!</p>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-submit" style="flex: 1;">✓ Create Account</button>
+                    <a href="?class_id={{ class_id }}" class="btn-link" style="padding: 0.7rem 1.5rem; background: #e5e7eb; color: #1f2937; border-radius: var(--radius); text-decoration: none; font-weight: 600; display: inline-block;">← Back</a>
+                </div>
+            </form>
+        </div>
+    {% endif %}
+
+    <div style="margin-top: 2rem; background: #eff6ff; border: 2px solid var(--blue-300); border-radius: var(--radius); padding: 1.5rem;">
+        <h3 style="margin: 0 0 0.75rem; color: var(--blue-800);">ℹ️ How it works</h3>
+        <ul style="margin: 0; padding: 0 0 0 1.5rem; color: var(--blue-900); line-height: 1.6;">
+            <li>Select your class from the list</li>
+            <li>Choose a student who doesn't yet have a login account</li>
+            <li>Create a username and password for them</li>
+            <li>Student can then login to view their marks and attendance</li>
+        </ul>
+    </div>
+{% endblock %}
+

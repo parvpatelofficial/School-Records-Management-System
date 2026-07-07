@@ -1,0 +1,138 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Academic Session Records — {{ academic_year.name|default:academic_year.year }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_academic_year_list' %}" class="nav-link">Academic Sessions</a>
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Page Header */
+.page-header-wrapper { margin-bottom: 2.5rem; }
+.back-link-modern { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; background: white; border: 1.5px solid var(--border-navy); border-radius: 0.5rem; text-decoration: none; color: var(--navy-700); font-weight: 700; margin-bottom: 1.5rem; transition: all 0.2s; font-size: 0.9rem; }
+.back-link-modern:hover { background: var(--navy-50); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transform: translateY(-1px); }
+
+/* Alert Panels */
+.session-info-card { background: linear-gradient(135deg, var(--navy-900), #1e3a8a); border-radius: 1.25rem; padding: 2rem; margin-bottom: 2rem; display: flex; gap: 1.5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; box-shadow: 0 10px 15px -3px rgba(30, 58, 138, 0.3); color: white; }
+.session-info-icon { font-size: 3rem; opacity: 0.9; }
+.session-info-details h2 { margin: 0 0 0.25rem 0; font-size: 1.5rem; font-weight: 800; color: white; }
+.session-info-details p { margin: 0; color: #bfdbfe; font-size: 0.95rem; font-weight: 500; }
+.badge-locked-overlay { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 800; background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1.5px solid rgba(239, 68, 68, 0.4); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.5rem; }
+
+/* Premium Table Container */
+.premium-table-card { background: white; border-radius: 1.25rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border-navy); overflow: hidden; margin-bottom: 2rem; }
+.table-header { padding: 1.5rem 2rem; background: var(--navy-50); border-bottom: 1.5px solid var(--border-navy); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.table-title { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 0.5rem; }
+
+/* Table Elements */
+.student-table { width: 100%; border-collapse: collapse; }
+.student-table th { text-align: left; padding: 1.25rem 2rem; font-size: 0.8rem; font-weight: 800; color: var(--navy-600); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border-navy); background: white; }
+.student-table td { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border-navy); vertical-align: middle; transition: background 0.2s; }
+.student-table tbody tr:hover td { background: #f8fafc; }
+
+/* Profile Elements */
+.student-profile { display: flex; align-items: center; gap: 1rem; }
+.student-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--navy-100); }
+.student-avatar-placeholder { width: 44px; height: 44px; border-radius: 50%; background: var(--navy-100); color: var(--navy-800); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; border: 2px solid var(--border-navy); }
+.student-name { font-weight: 800; color: var(--navy-900); font-size: 1.05rem; margin-bottom: 0.15rem; }
+.student-roll { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.class-tag { display: inline-block; padding: 0.35rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 800; background: #e0e7ff; color: #3730a3; border: 1px solid #c7d2fe; }
+
+/* Actions */
+.action-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; color: white; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); border-radius: 0.5rem; transition: all 0.2s; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+.action-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3); filter: brightness(1.1); }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 5rem 2rem; background: #f8fafc; }
+.empty-icon { font-size: 4rem; margin-bottom: 1.25rem; opacity: 0.5; }
+</style>
+
+<div class="page-header-wrapper">
+    <a href="{% url 'core:principal_academic_year_list' %}" class="back-link-modern">
+        ← Return to Academic Sessions
+    </a>
+    <h1 class="page-headline" style="margin: 0; font-size: 2.25rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em;">📂 Session Database</h1>
+    <p class="page-subline" style="margin-top: 0.75rem; color: var(--text-muted); font-size: 1.05rem; font-weight: 500;">Accessing historical student records for the selected session boundary.</p>
+</div>
+
+<div class="session-info-card">
+    <div style="display: flex; align-items: center; gap: 1.5rem;">
+        <div class="session-info-icon">📚</div>
+        <div class="session-info-details">
+            <h2>Session {{ academic_year.name|default:academic_year.year }}</h2>
+            <p>Duration boundaries: {{ academic_year.start_date|default:"N/A" }} to {{ academic_year.end_date|default:"N/A" }}</p>
+            {% if academic_year.is_locked %}
+                <span class="badge-locked-overlay">🔒 Immutable Archive Mode</span>
+            {% endif %}
+        </div>
+    </div>
+    <div style="background: rgba(255,255,255,0.1); padding: 1rem 1.5rem; border-radius: 1rem; text-align: right;">
+        <div style="font-size: 0.8rem; font-weight: 700; color: #bfdbfe; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Total Enrollment</div>
+        <div style="font-size: 2rem; font-weight: 900; line-height: 1;">{{ students|length }}</div>
+    </div>
+</div>
+
+<div class="premium-table-card">
+    <div class="table-header">
+        <h2 class="table-title">🎓 Student Registry</h2>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">Select a student envelope to view comprehensive reports.</span>
+    </div>
+
+    {% if students %}
+        <div style="overflow-x: auto;">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">Student Identifier</th>
+                        <th style="width: 20%;">Class Alignment</th>
+                        <th style="width: 25%;">Admission Details</th>
+                        <th style="width: 20%; text-align: right;">Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>
+                                <div class="student-profile">
+                                    {% if student.photo %}
+                                        <img src="{{ student.photo.url }}" alt="{{ student.name }}" class="student-avatar">
+                                    {% else %}
+                                        <div class="student-avatar-placeholder">{{ student.name.0|upper }}</div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="student-name">{{ student.name }}</div>
+                                        <div class="student-roll">Roll No: {{ student.roll_number|default:"—" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="class-tag">Class {{ student.student_class.name }}</span>
+                            </td>
+                            <td>
+                                <div style="font-weight: 700; color: var(--navy-800);">{{ student.admission_year|default:"—" }}</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-top: 0.15rem;">Entry Year</div>
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'core:principal_student_record_detail' academic_year.id student.id %}" class="action-btn">
+                                    Access Envelope <span style="font-size: 1.1rem; line-height: 1;">→</span>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3 style="margin: 0 0 0.5rem; color: var(--navy-900); font-size: 1.5rem; font-weight: 800;">Registry is Void</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 1rem;">No student records were located within this academic session boundary.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

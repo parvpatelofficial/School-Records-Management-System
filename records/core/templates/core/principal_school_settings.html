@@ -1,0 +1,48 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}School Settings — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">School Settings</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Set your school name and upload the school logo (used in report cards).</p>
+
+    <div class="dashboard-card" style="max-width: 520px;">
+        <form method="post" enctype="multipart/form-data" class="auth-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <ul class="form-errors">
+                    {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="id_school_name">School name</label>
+                {{ form.school_name }}
+                {% if form.school_name.errors %}<span class="field-error">{{ form.school_name.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_school_logo">School logo</label>
+                {{ form.school_logo }}
+                {% if form.school_logo.errors %}<span class="field-error">{{ form.school_logo.errors.0 }}</span>{% endif %}
+                {% if principal.school_logo %}
+                    <div style="margin-top: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <img src="{{ principal.school_logo.url }}" alt="School logo" style="width: 56px; height: 56px; border-radius: 999px; object-fit: cover; border: 2px solid var(--blue-200);">
+                        <span style="color: var(--text-muted); font-size: 0.9rem;">Current logo</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-submit">Save changes</button>
+        </form>
+    </div>
+{% endblock %}
+

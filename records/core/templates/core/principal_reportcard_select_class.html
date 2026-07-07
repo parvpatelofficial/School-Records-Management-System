@@ -1,0 +1,42 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Report Card — Select Class{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'core:principal_student_list' %}" class="nav-link">Students</a>
+    <a href="{% url 'core:principal_reportcard_select_class' %}" class="nav-link">Report Cards</a>
+    <a href="{% url 'core:principal_attendance_today' %}" class="nav-link">Today's Attendance</a>
+    <a href="{% url 'core:principal_school_settings' %}" class="nav-link">Settings</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">View Report Cards</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Select a class to view student report cards.</p>
+
+    <div class="dashboard-card" style="max-width: 520px;">
+        {% if classes %}
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="class_id" style="font-weight: 600; display: block; margin-bottom: 0.5rem;">Select Class</label>
+                    <select name="class_id" id="class_id" required style="width: 100%; padding: 0.85rem 1rem; font-size: 1rem; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg-soft);">
+                        <option value="">— Choose a class —</option>
+                        {% for c in classes %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-submit" style="width: 100%;">Continue</button>
+            </form>
+        {% else %}
+            <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">
+                No classes found. <a href="{% url 'core:principal_class_add' %}">Create a class first</a>.
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Report Card — Select Student{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'core:principal_student_list' %}" class="nav-link">Students</a>
+    <a href="{% url 'core:principal_reportcard_select_class' %}" class="nav-link">Report Cards</a>
+    <a href="{% url 'core:principal_attendance_today' %}" class="nav-link">Today's Attendance</a>
+    <a href="{% url 'core:principal_school_settings' %}" class="nav-link">Settings</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_reportcard_select_class' %}" class="back-link">← Back to Classes</a>
+    <h1 class="headline">Select Student</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Class {{ student_class.name }} ({{ students|length }} students)</p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+        {% for s in students %}
+            <div class="dashboard-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                    <div>
+                        <h3 style="margin: 0 0 0.25rem; color: var(--blue-700); font-size: 1.1rem;">{{ s.name }}</h3>
+                        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">Roll No: {{ s.roll_number|default:"—" }}</p>
+                    </div>
+                </div>
+                <p style="margin: 0.5rem 0 0.75rem; color: var(--text-muted); font-size: 0.9rem;">
+                    {% if s.gender %}{{ s.get_gender_display }}{% endif %}
+                    {% if s.stream %} • {{ s.get_stream_display }}{% endif %}
+                </p>
+                <a href="{% url 'core:principal_reportcard_view' student_class.id s.id %}" class="btn-link">View Report Card</a>
+            </div>
+        {% empty %}
+            <p style="color: var(--text-muted); text-align: center; grid-column: 1 / -1; padding: 2rem 0;">
+                No students in this class yet. <a href="{% url 'core:principal_student_add' %}">Add a student</a>.
+            </p>
+        {% endfor %}
+    </div>
+{% endblock %}

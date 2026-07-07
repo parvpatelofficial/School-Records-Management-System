@@ -1,0 +1,60 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Create Student Account{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">Create Student Account</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Select a student without a login account and create credentials for them.</p>
+
+    <div class="dashboard-card" style="max-width: 560px;">
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <ul class="form-errors">
+                    {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="id_student">👤 Select Student</label>
+                {{ form.student }}
+                {% if form.student.errors %}<span class="field-error">{{ form.student.errors.0 }}</span>{% endif %}
+                <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Only students without existing accounts are shown.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="id_username">📝 Username</label>
+                {{ form.username }}
+                {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+                <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Unique identifier for the student to login.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">🔒 Password</label>
+                {{ form.password }}
+                {% if form.password.errors %}<span class="field-error">{{ form.password.errors.0 }}</span>{% endif %}
+                <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Secure password for the student account. Share carefully!</p>
+            </div>
+
+            <button type="submit" class="btn btn-submit" style="width: 100%;">Create Account</button>
+        </form>
+    </div>
+
+    <div style="margin-top: 2rem; background: #eff6ff; border: 2px solid var(--blue-300); border-radius: var(--radius); padding: 1.5rem;">
+        <h3 style="margin: 0 0 0.75rem; color: var(--blue-800);">ℹ️ How it works</h3>
+        <ul style="margin: 0; padding: 0 0 0 1.5rem; color: var(--blue-900); line-height: 1.6;">
+            <li>Student will use the username and password you create to login</li>
+            <li>They can then view their marks and attendance records</li>
+            <li>Only students can see their own data</li>
+            <li>You can create an account for any student in your school</li>
+        </ul>
+    </div>
+{% endblock %}

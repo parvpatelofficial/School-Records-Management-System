@@ -1,0 +1,282 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Check Submissions — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_dashboard' %}" class="nav-link">Dashboard</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .submission-page {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .badge-success { background: #dcfce7; color: #166534; border: 1px solid #b7f4cb; }
+    .badge-pending { background: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
+
+    .homework-group-card {
+        background: white;
+        border: 1px solid var(--border-navy);
+        border-radius: 1.5rem;
+        padding: 0;
+        margin-bottom: 3rem;
+        overflow: hidden;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+        padding: 2rem;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .header-content h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+
+    .header-meta {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        opacity: 0.9;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .btn-view-orig {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.65rem 1.25rem;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.2s;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-view-orig:hover {
+        background: white;
+        color: #1e3a8a;
+    }
+
+    .submissions-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: var(--font-sans);
+    }
+
+    .submissions-table th {
+        padding: 1.25rem 2rem;
+        background: #f8fafc;
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        border-bottom: 2px solid #f1f5f9;
+        letter-spacing: 0.05em;
+    }
+
+    .submissions-table td {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.9rem;
+        color: #334155;
+    }
+
+    .submissions-table tr:hover { background: #fafbfc; }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.5rem;
+        border-radius: 0.5rem;
+        font-weight: 800;
+        font-size: 0.85rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-approve {
+        background: #2563eb;
+        color: white;
+        box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-approve:hover {
+        background: #1e40af;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-view-work {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-view-work:hover {
+        background: #e2e8f0;
+    }
+
+    .empty-state {
+        padding: 5rem 3rem;
+        text-align: center;
+        background: white;
+        border: 2px dashed #94a3b8;
+        border-radius: 1.5rem;
+        color: #64748b;
+    }
+
+    .comment-pill {
+        display: inline-block;
+        max-width: 250px;
+        font-size: 0.8rem;
+        color: #64748b;
+        font-style: italic;
+        word-wrap: break-word;
+    }
+</style>
+
+<div class="submission-page">
+    <div style="margin-bottom: 2.5rem;">
+        <a href="{% url 'core:teacher_dashboard' %}" class="back-link">← Teacher Dashboard</a>
+        <h1 class="page-headline" style="margin-top: 1rem;">🔎 Homework Checking Portal</h1>
+        <p class="page-subline">View and approve student submissions for <strong>{{ active_year.name }}</strong> session.</p>
+    </div>
+
+    {% if homeworks %}
+        {% for hw in homeworks %}
+        <div class="homework-group-card">
+            <div class="card-header">
+                <div class="header-content">
+                    <h2>{{ hw.title }}</h2>
+                    <div class="header-meta">
+                        <span>🏫 <strong>Class {{ hw.student_class.name }}</strong></span>
+                        <span>📅 <strong>{{ hw.created_at|date:"d M Y" }}</strong></span>
+                        <span>👥 <strong>{{ hw.submissions.count }} Submissions</strong></span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <a href="{{ hw.file.url }}" target="_blank" class="btn-view-orig">
+                        📄 View Instructions
+                    </a>
+                    <a href="{% url 'core:teacher_homework_delete' hw.id %}" class="btn-view-orig" style="background: rgba(220, 38, 38, 0.2); border-color: rgba(220, 38, 38, 0.3);" onclick="return confirm('WARNING: This will permanently delete this homework and ALL student submissions. This action cannot be undone. Proceed?')">
+                        🗑️ Delete Assignment
+                    </a>
+                </div>
+            </div>
+
+            {% if hw.student_class.students.count > 0 or hw.submissions.exists %}
+            <div style="overflow-x: auto;">
+                <table class="submissions-table">
+                    <thead>
+                        <tr>
+                            <th>Student / Roll</th>
+                            <th>Submitted On</th>
+                            <th>Work File</th>
+                            <th>Comment</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% comment %} Show actual submissions first {% endcomment %}
+                        {% for sub in hw.submissions.all %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 800; color: #1e293b;">{{ sub.student.name }}</div>
+                                <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.15rem;">Roll #{{ sub.student.roll_number|default:"—" }}</div>
+                            </td>
+                            <td>{{ sub.submitted_at|date:"d M Y" }}<br><span style="font-size: 0.825rem; opacity: 0.7;">{{ sub.submitted_at|date:"H:i" }}</span></td>
+                            <td>
+                                <a href="{{ sub.file.url }}" target="_blank" class="btn-action btn-view-work">
+                                    📂 View Work
+                                </a>
+                            </td>
+                            <td>
+                                <span class="comment-pill" title="{{ sub.comment }}">
+                                    {% if sub.comment %}"{{ sub.comment|truncatechars:100 }}"{% else %}—{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if sub.is_completed %}
+                                    <span class="status-badge badge-success">
+                                        ✨ Approved
+                                    </span>
+                                {% else %}
+                                    <a href="{% url 'core:teacher_submission_complete' sub.id %}" class="btn-action btn-approve" onclick="return confirm('Mark this submission as approved?')">
+                                        ✔️ Approve
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% comment %} Show pending students who haven't submitted yet {% endcomment %}
+                        {% for pending in hw.pending_students %}
+                        <tr style="background: #fffdf0;">
+                            <td>
+                                <div style="font-weight: 700; color: #92400e;">{{ pending.name }}</div>
+                                <div style="font-size: 0.75rem; color: #b45309; margin-top: 0.15rem;">Roll #{{ pending.roll_number|default:"—" }}</div>
+                            </td>
+                            <td colspan="3" style="text-align: center; color: #b45309; font-size: 0.85rem; font-style: italic;">
+                                ⏳ No work submitted yet
+                            </td>
+                            <td>
+                                <span class="status-badge" style="background: #fefce8; color: #a16207; border: 1px solid #fef08a;">
+                                    Pending
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="padding: 3rem; text-align: center; color: #64748b; background: #f8fafc;">
+                <p style="margin: 0;">No student has submitted work for this assignment yet.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size: 5rem; margin-bottom: 1.5rem; opacity: 0.3;">📋</div>
+            <h2 style="font-family: var(--font-display); color: #1e3a8a; margin-bottom: 0.5rem;">No Homework Records</h2>
+            <p>You haven't assigned any homework for the current academic session yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

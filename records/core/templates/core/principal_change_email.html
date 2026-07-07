@@ -1,0 +1,38 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Change Email Address — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">Change Email Address</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Update your email address. Current email: <strong>{{ current_email|default:"Not set" }}</strong></p>
+
+    <div class="dashboard-card" style="max-width: 420px;">
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <ul class="form-errors">
+                    {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+            <div class="form-group">
+                <label for="id_new_email">New email address</label>
+                {{ form.new_email }}
+                {% if form.new_email.errors %}<span class="field-error">{{ form.new_email.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_confirm_email">Confirm new email address</label>
+                {{ form.confirm_email }}
+                {% if form.confirm_email.errors %}<span class="field-error">{{ form.confirm_email.errors.0 }}</span>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-submit">Update Email</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Select Exam — Record Marks{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_notifications' %}" class="nav-link">View Notifications</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .exam-selection-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .setup-header {
+        margin-bottom: 2.5rem;
+        text-align: center;
+    }
+
+    .setup-header h1 {
+        font-size: 2.25rem;
+        color: var(--blue-900);
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .setup-header p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+    }
+
+    .exam-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .exam-card {
+        background: white;
+        border-radius: 1.25rem;
+        padding: 2rem;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .exam-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--blue-500);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .exam-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        border-color: var(--blue-200);
+    }
+
+    .exam-card:hover::before {
+        opacity: 1;
+    }
+
+    .exam-icon {
+        width: 64px;
+        height: 64px;
+        background: var(--blue-50);
+        border-radius: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        margin-bottom: 1.25rem;
+        transition: transform 0.3s ease;
+    }
+
+    .exam-card:hover .exam-icon {
+        transform: scale(1.1) rotate(5deg);
+        background: var(--blue-100);
+    }
+
+    .exam-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--blue-900);
+        margin-bottom: 0.5rem;
+    }
+
+    .exam-desc {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        transition: color 0.2s ease;
+    }
+
+    .back-btn:hover {
+        color: var(--blue-600);
+    }
+
+    /* Status Badges on Cards */
+    .exam-tag {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .tag-primary { background: #dbeafe; color: #1e40af; }
+    .tag-gold { background: #fef3c7; color: #92400e; }
+</style>
+
+<div class="exam-selection-container">
+    <a href="{% url 'core:teacher_marks_select_class' %}" class="back-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+        Change Class
+    </a>
+
+    <div class="setup-header">
+        <h1>Select Exam Cycle</h1>
+        <p>Recording marks for <strong>Class {{ student_class.name }}</strong></p>
+    </div>
+
+    <div class="exam-grid">
+        {% for code, label in exam_types %}
+        <a href="{% url 'core:teacher_marks_select_student' student_class.id code %}" class="exam-card">
+            <span class="exam-tag {% if 'Unit' in label %}tag-primary{% else %}tag-gold{% endif %}">Cycle</span>
+            <div class="exam-icon">
+                {% if 'Unit Test 1' in label %}📝
+                {% elif 'Mid Term' in label %}📅
+                {% elif 'Unit Test 2' in label %}✍️
+                {% elif 'Final' in label %}🎓
+                {% else %}📝{% endif %}
+            </div>
+            <div class="exam-title">{{ label }}</div>
+            <div class="exam-desc">Enter subject-wise marks and performance data for this cycle.</div>
+        </a>
+        {% endfor %}
+    </div>
+
+    <div style="margin-top: 3rem; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 1rem; padding: 1.5rem; text-align: center;">
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            <strong>Note:</strong> Once marks are committed, they are sent to the principal for final report card generation.
+        </p>
+    </div>
+</div>
+{% endblock %}

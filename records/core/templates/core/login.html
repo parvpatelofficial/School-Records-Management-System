@@ -1,0 +1,62 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — School Records{% endblock %}
+
+{% block nav_links %}
+{% endblock %}
+
+{% block content %}
+    <div style="max-width: 450px; margin: 2rem auto;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="color: var(--blue-700); font-size: 2rem; margin: 0 0 0.5rem;">📚 {{ portal_name|default:title }}</h1>
+            <p style="color: var(--text-muted); margin: 0;">{{ portal_description|default:'Login to continue' }}</p>
+        </div>
+
+        <div class="dashboard-card">
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                {% if messages %}
+                <ul class="form-errors" id="flash-messages" style="margin-bottom: 1rem; padding: 0.85rem 1rem; background: #fef2f2; border: 1px solid rgba(239, 68, 68, 0.25); border-radius: var(--radius-sm); color: #b91c1c; font-size: 0.9rem; list-style: none;">
+                    {% for message in messages %}
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                <div style="background: #fee2e2; border: 2px solid #fca5a5; border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; color: #991b1b;">
+                    <strong>Login Error:</strong>
+                    <ul style="margin: 0.5rem 0 0 1.5rem;">
+                        {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="id_username">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_password">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<span class="field-error">{{ form.password.errors.0 }}</span>{% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-submit" style="width: 100%;">{{ submit_label }}</button>
+            </form>
+
+            <div style="margin-top: 1.5rem; text-align: center; border-top: 1px solid var(--border); padding-top: 1rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+                    <a href="{% url 'core:landing' %}" style="color: var(--blue-600); text-decoration: none;">← Back to Home</a>
+                </p>
+            </div>
+        </div>
+
+        <p style="text-align: center; margin-top: 1.5rem; color: var(--text-muted); font-size: 0.85rem;">
+            If you don't have a login account, ask your principal to create one for you.
+        </p>
+    </div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Report Cards — Select Student{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_notifications' %}" class="nav-link">Notifications</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .student-entry-card {
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 0.85rem;
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        text-decoration: none;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .student-entry-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--navy-400);
+        box-shadow: var(--shadow-md);
+        background: var(--navy-50);
+    }
+
+    .student-entry-avatar {
+        width: 54px;
+        height: 54px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        flex-shrink: 0;
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .entry-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        background: var(--navy-100);
+        color: var(--navy-800);
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.35rem;
+    }
+
+    .entry-action-trigger {
+        margin-left: auto;
+        padding: 0.5rem 1rem;
+        background: var(--navy-50);
+        color: var(--navy-600);
+        border-radius: 0.65rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        transition: all 0.2s;
+        border: 1.5px solid var(--border-navy);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .student-entry-card:hover .entry-action-trigger {
+        background: var(--grad-navy);
+        color: white;
+        border-color: var(--navy-600);
+    }
+</style>
+
+<!-- Header & Navigation -->
+<div style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+            <a href="{% url 'core:teacher_reportcard_select_class' %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+                ← Change Class Selection
+            </a>
+            <h1 style="font-size: 1.75rem; font-weight: 850; color: var(--navy-900); margin: 0; letter-spacing: -0.02em;">
+                Student Selection
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500; margin-top: 0.35rem;">
+                Managing records for <strong style="color: var(--navy-700);">Class {{ student_class.name }}</strong> • Choose a student to view report card
+            </p>
+        </div>
+
+        <div style="background: white; border: 1.5px solid var(--border-navy); padding: 0.85rem 1.75rem; border-radius: 0.85rem; box-shadow: var(--shadow-sm);">
+            <div style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.15rem;">Class Roster</div>
+            <div style="font-size: 1.35rem; font-weight: 900; color: var(--navy-900); line-height: 1;">{{ students.count }} <small style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted);">Students</small></div>
+        </div>
+    </div>
+
+    <!-- Student Cards Grid -->
+    {% if students %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.25rem;">
+        {% for s in students %}
+        <a href="{% url 'core:teacher_reportcard_view' student_class.id s.id %}" class="student-entry-card">
+            <div class="student-entry-avatar">
+                {% if s.gender == 'GIRL' %}👧{% else %}👦{% endif %}
+            </div>
+            <div style="min-width: 0;">
+                <div class="entry-badge">Roll #{{ s.roll_number|default:"—" }}</div>
+                <div style="font-size: 1.05rem; font-weight: 800; color: var(--navy-900); margin-bottom: 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    {{ s.name }}
+                </div>
+                <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
+                    <span>View Performance Dashboard</span>
+                </div>
+            </div>
+            <div class="entry-action-trigger">
+                Open Card
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div style="padding: 5rem 2rem; background: white; border: 2.5px dashed var(--border-navy); border-radius: 1.5rem; text-align: center;">
+        <div style="font-size: 3.5rem; margin-bottom: 1.5rem; opacity: 0.4;">📭</div>
+        <h3 style="font-size: 1.5rem; font-weight: 850; color: var(--navy-900); margin: 0;">No Students Registered</h3>
+        <p style="color: var(--text-muted); margin-top: 0.5rem; max-width: 400px; margin-inline: auto;">There are no students registered in Class {{ student_class.name }} for this session.</p>
+        <div style="margin-top: 1.5rem;">
+            <a href="{% url 'core:teacher_add_student' %}" class="btn" style="background: var(--grad-navy); color: white; padding: 0.75rem 2rem; text-decoration: none; border-radius: 0.75rem; font-weight: 700;">+ Admitting Now</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Create Teacher Account{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">👨‍🏫 Create Teacher Account</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Enter teacher details → Confirm → Create credentials</p>
+
+    {# Step Indicator #}
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem; justify-content: center;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: {% if step >= '1' %}#2563eb{% else %}#e5e7eb{% endif %}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">1</div>
+            <span style="color: {% if step >= '1' %}#2563eb{% else %}#6b7280{% endif %}; font-weight: 600;">Details</span>
+        </div>
+        <div style="width: 30px; background: {% if step >= '2' %}#2563eb{% else %}#e5e7eb{% endif %}; height: 2px; margin: 20px 0; align-self: center;"></div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: {% if step >= '2' %}#2563eb{% else %}#e5e7eb{% endif %}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">2</div>
+            <span style="color: {% if step >= '2' %}#2563eb{% else %}#6b7280{% endif %}; font-weight: 600;">Confirm</span>
+        </div>
+        <div style="width: 30px; background: {% if step >= '3' %}#2563eb{% else %}#e5e7eb{% endif %}; height: 2px; margin: 20px 0; align-self: center;"></div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: 50%; background: {% if step >= '3' %}#2563eb{% else %}#e5e7eb{% endif %}; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">3</div>
+            <span style="color: {% if step >= '3' %}#2563eb{% else %}#6b7280{% endif %}; font-weight: 600;">Create</span>
+        </div>
+    </div>
+
+    {% if step == '1' %}
+        {# Step 1: Enter Teacher Details #}
+        <div class="dashboard-card" style="max-width: 560px;">
+            <h2 style="margin: 0 0 1.5rem; color: var(--blue-800); font-size: 1.1rem;">📋 Step 1: Teacher Details</h2>
+            
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="step" value="1">
+                
+                <div class="form-group">
+                    <label for="full_name">👤 Full Name</label>
+                    <input type="text" name="full_name" id="full_name" value="{{ form_data.full_name }}" placeholder="e.g., Mr. John Smith" required style="width: 100%; padding: 0.75rem; border: 2px solid var(--border); border-radius: var(--radius); font-size: 1rem;">
+                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Enter the teacher's full name.</p>
+                </div>
+
+                <button type="submit" class="btn btn-submit" style="width: 100%;">Continue to Confirm →</button>
+            </form>
+        </div>
+
+    {% elif step == '2' %}
+        {# Step 2: Confirm Teacher Details #}
+        <div class="dashboard-card" style="max-width: 560px;">
+            <h2 style="margin: 0 0 1.5rem; color: var(--blue-800); font-size: 1.1rem;">✓ Step 2: Confirm Details</h2>
+            
+            <div style="background: #eff6ff; border: 2px solid var(--blue-300); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem;">
+                <p style="margin: 0; color: var(--blue-900);">
+                    <strong>Full Name:</strong><br>
+                    <span style="font-size: 1.1rem; color: #1f2937;">{{ full_name }}</span>
+                </p>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" name="action" value="confirm" class="btn btn-submit" style="flex: 1;">✓ Confirm & Continue →</button>
+                    <button type="submit" name="action" value="back" class="btn-link" style="padding: 0.7rem 1.5rem; background: #e5e7eb; color: #1f2937; border-radius: var(--radius); border: none; font-weight: 600; cursor: pointer;">← Edit</button>
+                </div>
+            </form>
+        </div>
+
+    {% elif step == '3' %}
+        {# Step 3: Create Credentials #}
+        <div class="dashboard-card" style="max-width: 560px;">
+            <h2 style="margin: 0 0 1.5rem; color: var(--blue-800); font-size: 1.1rem;">🔐 Step 3: Create Credentials</h2>
+            
+            <div style="background: #eff6ff; border: 2px solid var(--blue-300); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.5rem;">
+                <p style="margin: 0; font-size: 0.95rem; color: var(--blue-900);">
+                    <strong>Teacher:</strong> {{ full_name }}
+                </p>
+            </div>
+
+            <form method="post" class="auth-form" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <ul class="form-errors">
+                        {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="id_username">📝 Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<span class="field-error">{{ form.username.errors.0 }}</span>{% endif %}
+                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Unique identifier for teacher to login.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_email">✉️ Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<span class="field-error">{{ form.email.errors.0 }}</span>{% endif %}
+                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Valid email address for records.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_password">🔒 Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}<span class="field-error">{{ form.password.errors.0 }}</span>{% endif %}
+                    <p style="margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Secure password. Keep it safe!</p>
+                </div>
+
+                <div class="form-group">
+                    <label>📷 Teacher Photo <span style="color:#ef4444;font-size:0.8rem;">*Required</span></label>
+                    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:0.5rem;">
+                        <div style="width:90px;height:110px;border:2px dashed #93c5fd;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#eff6ff;flex-shrink:0;">
+                            <span id="teacher-photo-placeholder" style="font-size:2rem;">👨‍🏫</span>
+                            <img id="teacher-photo-preview" src="" alt="Preview" style="display:none;width:100%;height:100%;object-fit:cover;">
+                        </div>
+                        <div style="flex:1;">
+                            {{ form.photo }}
+                            {% if form.photo.errors %}<span class="field-error">{{ form.photo.errors.0 }}</span>{% endif %}
+                            <p style="margin:0.4rem 0 0;font-size:0.8rem;color:var(--text-muted);">Upload a clear passport-size photo. (JPG/PNG)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-submit" style="flex: 1;">✓ Create Teacher Account</button>
+                    <a href="{{ request.path }}?step=2" class="btn-link" style="padding: 0.7rem 1.5rem; background: #e5e7eb; color: #1f2937; border-radius: var(--radius); text-decoration: none; font-weight: 600; display: inline-block;">← Back</a>
+                </div>
+            </form>
+        </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var photoInput = document.getElementById('id_photo');
+        if (photoInput) {
+            photoInput.addEventListener('change', function() {
+                var file = this.files[0];
+                var preview = document.getElementById('teacher-photo-preview');
+                var placeholder = document.getElementById('teacher-photo-placeholder');
+                if (file) {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                        placeholder.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+    </script>
+    {% endif %}
+
+    <div style="margin-top: 2rem; background: #eff6ff; border: 2px solid var(--blue-300); border-radius: var(--radius); padding: 1.5rem;">
+        <h3 style="margin: 0 0 0.75rem; color: var(--blue-800);">ℹ️ How it works</h3>
+        <ul style="margin: 0; padding: 0 0 0 1.5rem; color: var(--blue-900); line-height: 1.6;">
+            <li>Enter the teacher's full name</li>
+            <li>Confirm the details before proceeding</li>
+            <li>Create a unique username and secure password</li>
+            <li>Teacher can then login from the Teacher Login page</li>
+        </ul>
+    </div>
+{% endblock %}
+

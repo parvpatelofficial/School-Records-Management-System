@@ -1,0 +1,251 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Your Assignments — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:student_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:student_dashboard' %}" class="nav-link">Dashboard</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .hw-registry-container {
+        max-width: 1000px;
+        margin: 0;
+    }
+
+    .hw-card-registry {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .hw-entry-card {
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .hw-entry-card:hover {
+        transform: translateX(5px);
+        box-shadow: var(--shadow-sm);
+        border-color: var(--navy-400);
+    }
+
+    .status-accent {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 6px;
+    }
+
+    .status-accent.pending { background: var(--gold-500); }
+    .status-accent.submitted { background: var(--navy-500); }
+    .status-accent.approved { background: #10b981; }
+
+    .hw-card-body {
+        padding: 1.25rem 1.75rem;
+        padding-left: 2.5rem;
+    }
+
+    .hw-meta-badge {
+        font-size: 0.6rem;
+        font-weight: 850;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.25rem 0.65rem;
+        border-radius: 50px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .badge-pending { background: var(--gold-50); color: var(--gold-800); border: 1px solid var(--gold-200); }
+    .badge-submitted { background: var(--navy-50); color: var(--navy-800); border: 1px solid var(--navy-200); }
+    .badge-approved { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+    .hw-ref-tag {
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-left: 0.5rem;
+    }
+
+    .hw-title-text {
+        font-size: 1.2rem;
+        font-weight: 850;
+        color: var(--navy-900);
+        margin: 0 0 0.35rem;
+        letter-spacing: -0.01em;
+    }
+
+    .hw-date-row {
+        display: flex;
+        gap: 1.25rem;
+        margin-bottom: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .hw-description-box {
+        background: var(--navy-50);
+        border: 1px solid var(--border-navy);
+        border-radius: 0.65rem;
+        padding: 0.85rem 1.25rem;
+        color: var(--navy-800);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        margin-bottom: 1.25rem;
+        white-space: pre-wrap;
+    }
+
+    .hw-action-shelf {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-hw-action {
+        padding: 0.55rem 1.15rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 850;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .btn-hw-secondary {
+        background: white;
+        border: 1px solid var(--border-navy);
+        color: var(--navy-700);
+    }
+
+    .btn-hw-secondary:hover {
+        background: var(--navy-50);
+        border-color: var(--navy-500);
+    }
+
+    .btn-hw-primary {
+        background: var(--navy-900);
+        color: white;
+        border: 1px solid var(--navy-900);
+    }
+
+    .success-banner-inline {
+        background: #065f46;
+        color: white;
+        padding: 0.45rem 1.25rem;
+        font-size: 0.7rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+</style>
+
+<div class="hw-registry-container">
+    <!-- Header -->
+    <div style="margin-bottom: 2.5rem;">
+        <a href="{% url 'core:student_dashboard' %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+            ← Back to Dashboard
+        </a>
+        <h1 style="font-size: 1.75rem; font-weight: 900; color: var(--navy-900); margin: 0; letter-spacing: -0.04em;">
+            Assignments
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500; margin-top: 0.2rem;">
+            Archive of homework for <strong>Class {{ student.student_class.name }}</strong>.
+        </p>
+    </div>
+
+    {% if homework_data %}
+        <div class="hw-card-registry">
+            {% for item in homework_data %}
+                <div class="hw-entry-card">
+                    <div class="status-accent 
+                        {% if item.submission.is_completed %}approved
+                        {% elif item.submission %}submitted
+                        {% else %}pending{% endif %}">
+                    </div>
+
+                    {% if item.submission.is_completed %}
+                    <div class="success-banner-inline">
+                        ✨ Assignment Marked Complete
+                    </div>
+                    {% endif %}
+
+                    <div class="hw-card-body">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div>
+                                {% if item.submission.is_completed %}
+                                    <span class="hw-meta-badge badge-approved">Approved</span>
+                                {% elif item.submission %}
+                                    <span class="hw-meta-badge badge-submitted">In Review</span>
+                                {% else %}
+                                    <span class="hw-meta-badge badge-pending">Pending</span>
+                                {% endif %}
+                                <span class="hw-ref-tag">#HW-{{ item.homework.id|stringformat:"04d" }}</span>
+                            </div>
+                        </div>
+
+                        <h2 class="hw-title-text">{{ item.homework.title }}</h2>
+                        
+                        <div class="hw-date-row">
+                            <span>Assigned: <strong>{{ item.homework.created_at|date:"d M Y" }}</strong></span>
+                            {% if item.submission %}
+                                <span>Logged: <strong style="color: var(--navy-600);">{{ item.submission.submitted_at|date:"d M, H:i" }}</strong></span>
+                            {% endif %}
+                        </div>
+
+                        <div class="hw-description-box">
+                            {{ item.homework.description|truncatewords:40|default:"No description provided." }}
+                        </div>
+
+                        <div class="hw-action-shelf">
+                            <div style="display: flex; gap: 0.75rem;">
+                                <a href="{{ item.homework.file.url }}" target="_blank" class="btn-hw-action btn-hw-secondary">
+                                    📜 Instructions
+                                </a>
+                                {% if item.submission %}
+                                    <a href="{{ item.submission.file.url }}" target="_blank" class="btn-hw-action btn-hw-secondary">
+                                        📁 My Draft
+                                    </a>
+                                {% endif %}
+                            </div>
+
+                            <a href="{% url 'core:student_homework_submit' item.homework.id %}" 
+                               class="btn-hw-action {% if item.submission %}btn-hw-secondary{% else %}btn-hw-primary{% endif %}"
+                               {% if item.submission %}style="border-style: solid; border-width: 1px;"{% endif %}>
+                                {% if item.submission %}Update 🔄{% else %}Upload 📤{% endif %}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="background: white; border: 2px dashed var(--border-navy); border-radius: 1.5rem; padding: 4rem 2rem; text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.2;">📘</div>
+            <h2 style="font-size: 1.5rem; font-weight: 850; color: var(--navy-900); margin: 0;">Scholar's Solace</h2>
+            <p style="color: var(--text-muted); font-size: 1rem; margin-top: 0.5rem;">All assignments are completed.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

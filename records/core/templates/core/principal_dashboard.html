@@ -1,0 +1,374 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Principal Dashboard — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:principal_student_list' %}" class="nav-link" id="nav-students">Students</a>
+<a href="{% url 'core:principal_school_settings' %}" class="nav-link" id="nav-settings">Settings</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom spacing for this page */
+    .dashboard-main {
+        padding: 1.5rem 0;
+    }
+
+    .premium-hero {
+        margin-top: 0;
+    }
+
+    .badge-active {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-locked {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+</style>
+
+<!-- ── HERO SECTION ── -->
+<div class="premium-hero" style="padding: 1.25rem 1.5rem; background: white; border-radius: 0.75rem; border: 1.5px solid var(--border-navy); box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+    <div class="premium-hero-content" style="color: var(--navy-900);">
+        <!-- Session Info Bar -->
+        {% if active_year %}
+        <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+            <div style="background: var(--navy-50); padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700; border: 1px solid var(--border-navy); color: var(--navy-700); display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.8rem;">📅</span> {{ active_year.name }}
+            </div>
+            {% if active_year.is_locked %}
+            <div style="background: #fee2e2; color: #991b1b; padding: 0.2rem 0.75rem; border-radius: 50px; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; gap: 0.25rem;">
+                <span>🔒</span> Locked
+            </div>
+            {% else %}
+            <div style="background: #d1fae5; color: #065f46; padding: 0.2rem 0.75rem; border-radius: 50px; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; gap: 0.25rem;">
+                <span>✅</span> Active
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1.5rem;">
+            <!-- Core Identity -->
+            <div style="flex: 1; min-width: 250px;">
+                <h1 class="premium-hero-title" style="font-size: 1.35rem; margin-bottom: 0.25rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.01em;">
+                    {% if principal.school_name %}
+                    {{ principal.school_name }}
+                    {% else %}
+                    Dashboard
+                    {% endif %}
+                </h1>
+                <p class="premium-hero-subtitle" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.3; font-weight: 500;">
+                    Manage school operations, faculty, and students.
+                </p>
+                <!-- Quick Access Actions -->
+                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                    <a href="{% url 'core:principal_school_settings' %}" class="btn-xs" style="padding: 0.4rem 0.85rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; text-decoration: none;">
+                        ⚙️ Details
+                    </a>
+                    <a href="{% url 'core:principal_academic_year_list' %}" class="btn-xs btn-outline" style="padding: 0.4rem 0.85rem; font-size: 0.75rem; font-weight: 700; border-radius: 6px; text-decoration: none;">
+                        🗓️ Sessions
+                    </a>
+                </div>
+            </div>
+
+            <!-- Minimal Statistics -->
+            <div style="display: flex; gap: 1.25rem;">
+                <div style="text-align: left;">
+                    <div style="font-size: 1.35rem; font-weight: 800; color: var(--navy-800); line-height: 1;">{{ classes|length }}</div>
+                    <div style="font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Classes</div>
+                </div>
+                <div style="text-align: left;">
+                    <div style="font-size: 1.35rem; font-weight: 800; color: var(--navy-800); line-height: 1;">{{ students|length }}</div>
+                    <div style="font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Students</div>
+                </div>
+                <div style="text-align: left;">
+                    <div style="font-size: 1.35rem; font-weight: 800; color: var(--navy-800); line-height: 1;">{{ teachers|length }}</div>
+                    <div style="font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Faculty</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: ATTENDANCE & ACADEMICS ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon">📊</div>
+        <div class="partition-info">
+            <h2>Daily Operations Hub</h2>
+            <p>Monitor attendance and track academic performance in real-time.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">📅</div>
+            <h3>Today's Attendance</h3>
+            <p class="dash-card-desc">Quickly check who's present and who's absent today across all classes.</p>
+            <a href="{% url 'core:principal_attendance_today' %}" class="btn-link">Check Today's Status →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">📝</div>
+            <h3>Mark Attendance</h3>
+            <p class="dash-card-desc">Need to step in? Manually record attendance for any class or past date.</p>
+            <a href="{% url 'core:principal_attendance_select' %}" class="btn-link">Record Attendance →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">📜</div>
+            <h3>Attendance Archive</h3>
+            <p class="dash-card-desc">Review and manage historical attendance data and generate reports.</p>
+            <a href="{% url 'core:principal_attendance_history' %}" class="btn-link">View History →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">📑</div>
+            <h3>Student Report Cards</h3>
+            <p class="dash-card-desc">Access detailed performance markers and individual student progress reports.</p>
+            <a href="{% url 'core:principal_reportcard_select_class' %}" class="btn-link btn-link-gold">View Report Cards →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">📈</div>
+            <h3>Academic Insights</h3>
+            <p class="dash-card-desc">Analyze class averages and subject-wise performance trends.</p>
+            <a href="{% url 'core:principal_average_results' %}" class="btn-link btn-link-gold">Analyze Averages →</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: CORE MANAGEMENT ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon">👥</div>
+        <div class="partition-info">
+            <h2>School Management</h2>
+            <p>Maintain precise records of students, classes, and faculty credentials.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">👥</div>
+            <h3>Student Registry</h3>
+            <p class="dash-card-desc">Browse, search, and edit comprehensive student profiles and data.</p>
+            <a href="{% url 'core:principal_student_list' %}" class="btn-link">Manage Registry →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">✨</div>
+            <h3>New Admissions</h3>
+            <p class="dash-card-desc">Register new students into the system for the current academic session.</p>
+            <a href="{% url 'core:principal_student_add' %}" class="btn-link">Add Student →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">🔐</div>
+            <h3>Portal Accounts</h3>
+            <p class="dash-card-desc">Manage login credentials and portal access for all registered students.</p>
+            <a href="{% url 'core:principal_student_accounts' %}" class="btn-link">Access Gateway →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">👨‍🏫</div>
+            <h3>Faculty Accounts</h3>
+            <p class="dash-card-desc">Onboard new teachers and manage their system permissions.</p>
+            <a href="{% url 'core:principal_create_teacher' %}" class="btn-link">Create Teacher →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">📚</div>
+            <h3>Class Room Setup</h3>
+            <p class="dash-card-desc">Define and configure new class sections for the school.</p>
+            <a href="{% url 'core:principal_class_add' %}" class="btn-link">Add Class Section →</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: COMMUNICATION & BROADCAST ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon" style="background: #fff7ed; color: #ea580c;">📢</div>
+        <div class="partition-info">
+            <h2>Communication Center</h2>
+            <p>Send announcements and notifications to the entire school community.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+        <div class="dashboard-card premium-card card-gold" style="border-left-color: #ea580c; max-width: 380px; margin: 0;">
+            <div class="card-icon-wrapper" style="background: #fff7ed; color: #ea580c;">🔔</div>
+            <h3>Broadcast Notification</h3>
+            <p class="dash-card-desc">Push important updates, event details, or urgent notices to students and staff.</p>
+            <a href="{% url 'core:principal_upload_notification' %}" class="btn-link" style="background: #ea580c; border-color: #ea580c; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);">Send Announcement →</a>
+        </div>
+        <div class="spacer" style="display: none;"></div>
+        <div class="spacer" style="display: none;"></div>
+    </div>
+</div>
+
+<!-- ── SECTION: SETTINGS & HISTORICAL DATA ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon" style="background: #f8fafc; color: #475569;">⚙️</div>
+        <div class="partition-info">
+            <h2>Systems & Security</h2>
+            <p>Configure core application settings and manage historical records.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card premium-card">
+            <div class="card-icon-wrapper">🛠️</div>
+            <h3>Global Configuration</h3>
+            <p class="dash-card-desc">Update school identity, upload logo, and manage system-wide settings.</p>
+            <a href="{% url 'core:principal_school_settings' %}" class="btn-link btn-ghost">Edit Settings →</a>
+        </div>
+
+        <div class="dashboard-card premium-card">
+            <div class="card-icon-wrapper">📧</div>
+            <h3>Contact Email</h3>
+            <p class="dash-card-desc">Change the administrative email used for system alerts.</p>
+            <a href="{% url 'core:principal_change_email' %}" class="btn-link btn-ghost">Update Email →</a>
+        </div>
+
+        <div class="dashboard-card premium-card">
+            <div class="card-icon-wrapper">🔒</div>
+            <h3>Account Security</h3>
+            <p class="dash-card-desc">Regularly update your administrative password for better protection.</p>
+            <a href="{% url 'core:principal_change_password' %}" class="btn-link btn-ghost">Update Password →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">📅</div>
+            <h3>Session Management</h3>
+            <p class="dash-card-desc">Create or switch academic years. Lock old sessions to prevent edits.</p>
+            <a href="{% url 'core:principal_academic_year_list' %}" class="btn-link btn-link-gold">Manage Sessions →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">🏛️</div>
+            <h3>Historical Archive</h3>
+            <p class="dash-card-desc">Access and export read-only data from previous academic years.</p>
+            <a href="{% url 'core:principal_past_year_records' %}" class="btn-link btn-link-gold">View Archives →</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: FACULTY ROSTER ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon" style="background: var(--navy-50); color: var(--navy-700);">🧑‍🏫</div>
+        <div class="partition-info">
+            <h2>Faculty Roster</h2>
+            <p>Monitor your active educator team and manage access control.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card" style="background: white; border: 1.5px solid var(--border-navy); border-radius: 0.75rem; padding: 0; overflow: hidden; box-shadow: var(--shadow-sm); max-width: 750px; margin: 0;">
+        <!-- Roster Sub-Header -->
+        <div style="padding: 1.25rem 1.75rem; border-bottom: 1px solid var(--border-navy); background: var(--bg-soft); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--navy-900);">Registered Faculty</h3>
+                <p style="margin: 0.15rem 0 0 0; font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">
+                    {% if teachers %}
+                    {{ teachers.count }} educator{{ teachers.count|pluralize }} managing your school
+                    {% else %}
+                    No educators registered yet
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'core:principal_create_teacher' %}" class="btn-xs" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; padding: 0.5rem 1rem;">
+                <span>➕</span> Add Teacher
+            </a>
+        </div>
+
+        {% if teachers %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--navy-50); border-bottom: 1.5px solid var(--border-navy);">
+                        <th style="padding: 0.85rem 1.75rem; text-align: left; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase; letter-spacing: 0.05em;">Teacher Profile</th>
+                        <th style="padding: 0.85rem 1.75rem; text-align: left; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase; letter-spacing: 0.05em;">Access</th>
+                        <th style="padding: 0.85rem 1.75rem; text-align: right; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase; letter-spacing: 0.05em;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in teachers %}
+                    <tr style="border-bottom: 1px solid var(--border-navy); transition: background 0.2s;" onmouseover="this.style.background='var(--navy-50)'" onmouseout="this.style.background='white'">
+                        <td style="padding: 1rem 1.75rem;">
+                            <div style="display: flex; align-items: center; gap: 0.85rem;">
+                                {% if t.photo %}
+                                <div style="width: 38px; height: 38px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-navy); flex-shrink: 0;">
+                                    <img src="{{ t.photo.url }}" alt="{% if t.full_name %}{{ t.full_name }}{% else %}{{ t.user.username }}{% endif %}" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                {% else %}
+                                <div style="width: 38px; height: 38px; background: var(--navy-100); border: 1px solid var(--border-navy); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+                                    🧑‍🏫
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div style="font-weight: 700; color: var(--navy-900); font-size: 0.95rem;">{{ t.full_name|default:t.user.username }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--navy-500); font-weight: 600;">@{{ t.user.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem 1.75rem;">
+                            {% if t.is_active %}
+                            <span style="display: inline-flex; align-items: center; gap: 0.35rem; background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.7rem; font-weight: 800; border: 1px solid #6ee7b7;">
+                                <span style="width: 6px; height: 6px; background: #10b981; border-radius: 50%;"></span> ACTIVE
+                            </span>
+                            {% else %}
+                            <span style="display: inline-flex; align-items: center; gap: 0.35rem; background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.7rem; font-weight: 800; border: 1px solid #fca5a5;">
+                                <span style="width: 6px; height: 6px; background: #ef4444; border-radius: 50%;"></span> PAUSED
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1rem 1.75rem; text-align: right;">
+                            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                <a href="{% url 'core:principal_change_teacher_password' t.id %}" title="Set Password" class="btn-xs btn-outline" style="padding: 0.35rem 0.65rem; font-size: 0.7rem; text-decoration: none;">
+                                    🔑 Password
+                                </a>
+                                <a href="{% url 'core:principal_toggle_teacher_activity' t.id %}" class="btn-xs {% if t.is_active %}btn-outline{% endif %}" style="padding: 0.35rem 0.65rem; font-size: 0.7rem; text-decoration: none; {% if t.is_active %}color: #dc2626; border-color: #fecaca;{% else %}background: #059669; color: white;{% endif %}">
+                                    {% if t.is_active %}⏸️ Pause{% else %}▶️ Resume{% endif %}
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="padding: 3rem 1.75rem; text-align: center;">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.5;">🧑‍🏫</div>
+            <h4 style="margin: 0; color: var(--navy-900); font-size: 1.1rem; font-weight: 700;">No Teachers Found</h4>
+            <p style="margin: 0.35rem 0 1.5rem 0; color: var(--text-muted); font-size: 0.85rem;">Start by adding your first faculty member.</p>
+            <a href="{% url 'core:principal_create_teacher' %}" class="btn-xs" style="text-decoration: none; padding: 0.6rem 1.5rem;">Create Account</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

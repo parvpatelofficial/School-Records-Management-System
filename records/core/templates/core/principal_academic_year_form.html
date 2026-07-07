@@ -1,0 +1,57 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Create Academic Year{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_academic_year_list' %}" class="nav-link">Academic Years</a>
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_academic_year_list' %}" class="back-link">← Back to Academic Years</a>
+    <h1 class="headline">Create New Academic Year</h1>
+
+    <div class="dashboard-card" style="max-width: 600px; margin: 2rem 0;">
+        {% if messages %}
+            <div style="margin-bottom: 1.5rem;">
+                {% for message in messages %}
+                    <div class="alert" style="background: {% if 'error' in message.tags %}#fee2e2{% else %}#dcfce7{% endif %}; color: {% if 'error' in message.tags %}#991b1b{% else %}#166534{% endif %}; padding: 1rem; border-radius: var(--radius); border-left: 4px solid {% if 'error' in message.tags %}#fca5a5{% else %}#86efac{% endif %};">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="name" class="form-label">Academic Year *</label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    class="form-control" 
+                    placeholder="e.g., 2023-24 or 2024-25"
+                    autofocus
+                    required
+                >
+                <small style="color: var(--text-muted); margin-top: 0.5rem; display: block;">
+                    Format: YYYY-YY (e.g., 2024-25)
+                </small>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn-primary" style="padding: 0.75rem 2rem; cursor: pointer;">
+                    Create Academic Year
+                </button>
+                <a href="{% url 'core:principal_academic_year_list' %}" class="btn-secondary" style="padding: 0.75rem 2rem; text-decoration: none; display: inline-block;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

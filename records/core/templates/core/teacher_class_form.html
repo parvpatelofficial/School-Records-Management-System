@@ -1,0 +1,43 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:teacher_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">{{ title }}</h1>
+    <p class="subline" style="margin-bottom: 2rem;">View all available classes for your school. Classes are created by the principal.</p>
+
+    <div style="max-width: 900px;">
+        {% if classes %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                {% for class in classes %}
+                    <div class="dashboard-card" style="padding: 1.5rem; text-align: center; background: linear-gradient(135deg, #dbeafe, #bfdbfe); border: 2px solid var(--blue-400);">
+                        <div style="font-size: 2rem; font-weight: 700; color: var(--blue-900); margin-bottom: 0.5rem;">
+                            📚 {{ class.name }}
+                        </div>
+                        <div style="font-size: 0.9rem; color: var(--blue-800); margin-bottom: 1rem;">
+                            Section {{ class.section|default:"—" }}
+                            {% if class.stream %}<br/><span style="font-size: 0.85rem; background: var(--blue-600); color: white; padding: 0.25rem 0.5rem; border-radius: var(--radius); display: inline-block; margin-top: 0.5rem;">{{ class.stream }}</span>{% endif %}
+                        </div>
+                        <a href="{% url 'core:teacher_add_student' %}" class="btn-link" style="display: inline-block; margin-top: 0.5rem;">New Admission →</a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="dashboard-card" style="padding: 2rem; text-align: center;">
+                <div style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    📭 No classes available yet.
+                </div>
+                <p style="color: var(--text-muted); margin: 0;">Please contact the principal to create classes.</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+

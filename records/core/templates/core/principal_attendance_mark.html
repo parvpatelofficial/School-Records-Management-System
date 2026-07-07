@@ -1,0 +1,133 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Mark Attendance — Class {{ student_class.name }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'core:principal_student_list' %}" class="nav-link">Students</a>
+    <a href="{% url 'core:principal_school_settings' %}" class="nav-link">Settings</a>
+    <a href="{% url 'core:logout' %}" class="nav-link nav-logout">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Page Layout */
+.page-header-wrapper { margin-bottom: 2.5rem; }
+.back-link-modern { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; background: white; border: 1.5px solid var(--border-navy); border-radius: 0.5rem; text-decoration: none; color: var(--navy-700); font-weight: 700; margin-bottom: 1.5rem; transition: all 0.2s; font-size: 0.9rem; }
+.back-link-modern:hover { background: var(--navy-50); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transform: translateY(-1px); }
+
+/* Premium Table Container */
+.premium-table-card { background: white; border-radius: 1.25rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 10px 15px -3px rgba(0,0,0,0.05); border: 1px solid var(--border-navy); overflow: hidden; margin-bottom: 2rem; }
+.table-header { padding: 1.5rem 2rem; background: var(--grad-navy); color: white; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 4px solid var(--navy-900); }
+.table-title { margin: 0; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 0.75rem; }
+
+.attendance-table { width: 100%; border-collapse: collapse; }
+.attendance-table th { text-align: left; padding: 1.25rem 2rem; font-size: 0.8rem; font-weight: 800; color: var(--navy-600); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border-navy); background: #f8fafc; }
+.attendance-table td { padding: 1.25rem 2rem; border-bottom: 1px solid var(--border-navy); vertical-align: middle; transition: background 0.2s; }
+.attendance-table tbody tr:hover td { background: var(--navy-50); }
+
+/* Student Profile Cell */
+.student-profile { display: flex; align-items: center; gap: 1rem; }
+.student-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid var(--navy-100); }
+.student-avatar-placeholder { width: 42px; height: 42px; border-radius: 50%; background: var(--navy-100); color: var(--navy-800); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; border: 2px solid var(--border-navy); }
+.student-name { font-weight: 800; color: var(--navy-900); font-size: 1.05rem; margin-bottom: 0.15rem; }
+.student-roll { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* Custom Segmented Control for Radio Buttons */
+.attendance-toggle { display: inline-flex; align-items: center; background: #f1f5f9; border-radius: 12px; padding: 4px; border: 1.5px solid var(--border-navy); }
+.toggle-option { position: relative; cursor: pointer; margin: 0; }
+.toggle-option input { opacity: 0; position: absolute; width: 0; height: 0; }
+
+.toggle-label { display: block; padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: #64748b; transition: all 0.2s ease; user-select: none; z-index: 1; position: relative; }
+
+/* Unchecked Hover State */
+.toggle-option:hover input:not(:checked) + .toggle-label { color: var(--navy-800); }
+
+/* Checked Present State */
+.toggle-option input[value="P"]:checked + .toggle-label { background: #10b981; color: white; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3); }
+
+/* Checked Absent State */
+.toggle-option input[value="A"]:checked + .toggle-label { background: #ef4444; color: white; box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.3); }
+
+/* Action Footer */
+.form-actions { padding: 1.5rem 2rem; background: #f8fafc; border-top: 1px solid var(--border-navy); display: flex; justify-content: flex-end; align-items: center; gap: 1rem; }
+.btn-save-master { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; border: none; padding: 1rem 2.5rem; border-radius: 0.75rem; font-weight: 800; font-size: 1rem; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+.btn-save-master:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3); filter: brightness(1.1); }
+.btn-cancel-modern { background: white; color: var(--navy-700); border: 1.5px solid var(--border-navy); padding: 1rem 1.5rem; border-radius: 0.75rem; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s ease; text-decoration: none; }
+.btn-cancel-modern:hover { background: var(--navy-50); color: var(--navy-900); border-color: var(--navy-300); }
+</style>
+
+<div class="page-header-wrapper">
+    <a href="{% url 'core:principal_attendance_select' %}" class="back-link-modern">
+        ← Change Target Class or Date
+    </a>
+    <h1 class="page-headline" style="margin: 0; font-size: 2.25rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em;">📋 Mark Attendance</h1>
+    <p class="page-subline" style="margin-top: 0.75rem; color: var(--text-muted); font-size: 1.05rem; font-weight: 500;">Recording initial attendance for Class {{ student_class.name }} on {{ date }}.</p>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="premium-table-card">
+        <div class="table-header">
+            <h2 class="table-title"><span>🏫 Class {{ student_class.name }}</span> <span style="opacity: 0.5;">|</span> <span>🗓️ {{ date }}</span></h2>
+            <div style="background: rgba(255,255,255,0.2); padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;">
+                {{ students|length }} Student{{ students|length|pluralize }}
+            </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+            <table class="attendance-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Roll No.</th>
+                        <th style="width: 45%;">Student Profile</th>
+                        <th style="width: 45%; text-align: right;">Presence Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                        <tr>
+                            <td>
+                                <span style="font-size: 1.1rem; font-weight: 800; color: var(--navy-400);">{{ s.roll_number|default:"—" }}</span>
+                            </td>
+                            <td>
+                                <div class="student-profile">
+                                    {% if s.photo %}
+                                        <img src="{{ s.photo.url }}" alt="{{ s.name }}" class="student-avatar">
+                                    {% else %}
+                                        <div class="student-avatar-placeholder">{{ s.name.0|upper }}</div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="student-name">{{ s.name }}</div>
+                                        <div class="student-roll">Added {{ s.admission_year|default:"—" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="attendance-toggle">
+                                    <label class="toggle-option">
+                                        <input type="radio" name="att_{{ s.id }}" value="P" {% if s.id in existing_present_ids or s.id not in existing_absent_ids %}checked{% endif %}>
+                                        <div class="toggle-label">✓ Present</div>
+                                    </label>
+                                    <label class="toggle-option">
+                                        <input type="radio" name="att_{{ s.id }}" value="A" {% if s.id in existing_absent_ids %}checked{% endif %}>
+                                        <div class="toggle-label">✗ Absent</div>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{% url 'core:principal_attendance_select' %}" class="btn-cancel-modern">Cancel</a>
+            <button type="submit" class="btn-save-master">✓ Finalize and Save Attendance</button>
+        </div>
+    </div>
+</form>
+{% endblock %}

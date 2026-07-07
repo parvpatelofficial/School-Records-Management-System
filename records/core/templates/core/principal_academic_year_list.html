@@ -1,0 +1,135 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Academic Sessions — Principal Dashboard{% endblock %}
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Page Header */
+.page-header-wrapper { margin-bottom: 2.5rem; }
+.back-link-modern { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; background: white; border: 1.5px solid var(--border-navy); border-radius: 0.5rem; text-decoration: none; color: var(--navy-700); font-weight: 700; margin-bottom: 1.5rem; transition: all 0.2s; font-size: 0.9rem; }
+.back-link-modern:hover { background: var(--navy-50); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transform: translateY(-1px); }
+
+/* Create Box */
+.create-box { background: white; border-radius: 1.25rem; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.1); border: 2px solid var(--border-navy); background: linear-gradient(135deg, #ffffff, #f8fafc); margin-bottom: 3.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem; }
+.create-box-info { flex: 1; min-width: 300px; }
+.create-box-title { font-size: 1.5rem; font-weight: 800; color: var(--navy-900); margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 0.5rem; }
+.create-form { display: flex; gap: 1rem; align-items: center; flex: 1; min-width: 300px; }
+.create-input { flex-grow: 1; padding: 1rem 1.5rem; border: 2px solid var(--border-navy); border-radius: 0.75rem; font-size: 1.05rem; font-family: inherit; font-weight: 600; color: var(--navy-900); transition: all 0.2s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
+.create-input:focus { outline: none; border-color: var(--navy-500); box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1); }
+.btn-create { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; padding: 1rem 2rem; border: none; border-radius: 0.75rem; font-size: 1.05rem; font-weight: 800; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); white-space: nowrap; }
+.btn-create:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3); filter: brightness(1.1); }
+
+/* Year Grid */
+.ay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+.ay-card { background: white; border-radius: 1.25rem; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1.5px solid var(--border-navy); position: relative; transition: all 0.2s ease; display: flex; flex-direction: column; }
+.ay-card:hover { transform: translateY(-4px); box-shadow: 0 12px 20px -5px rgba(0,0,0,0.08); border-color: var(--navy-300); }
+.ay-card.active-year { background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); border-color: #8fa; }
+.ay-card.locked-year { background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%); border-color: #fecaca; opacity: 0.95; }
+
+.ay-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+.ay-card-name { font-size: 1.75rem; font-weight: 900; color: var(--navy-900); line-height: 1; letter-spacing: -0.02em; }
+.ay-status-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+
+.badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.85rem; border-radius: 50px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.badge-active { background: #dcfce7; color: #166534; border: 1px solid #86efac; box-shadow: 0 2px 4px rgba(22,101,52,0.1); }
+.badge-locked { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.badge-inactive { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+
+.ay-actions { margin-top: auto; border-top: 1.5px solid var(--border-navy); padding-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.btn-sm-action { flex: 1; display: inline-flex; justify-content: center; align-items: center; gap: 0.4rem; padding: 0.6rem 1rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; text-decoration: none; }
+.btn-activate { background: var(--navy-50); color: var(--navy-700); border: 1.5px solid var(--border-navy); }
+.btn-activate:hover { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+.btn-lock { background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; }
+.btn-lock:hover { background: #fee2e2; border-color: #fca5a5; }
+.btn-unlock { background: #ecfdf5; color: #059669; border: 1.5px solid #a7f3d0; }
+.btn-unlock:hover { background: #d1fae5; border-color: #6ee7b7; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 4rem 2rem; background: #f8fafc; border-radius: 1.25rem; border: 2px dashed #cbd5e1; }
+</style>
+
+<div class="page-header-wrapper">
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link-modern">
+        ← Return to Dashboard
+    </a>
+    <h1 class="page-headline" style="margin: 0; font-size: 2.25rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em;">📅 Academic Sessions</h1>
+    <p class="page-subline" style="margin-top: 0.75rem; color: var(--text-muted); font-size: 1.05rem; font-weight: 500;">Manage school boundaries. All student logs and classes are strictly isolated per active session.</p>
+</div>
+
+<!-- Create Target -->
+<div class="create-box">
+    <div class="create-box-info">
+        <h2 class="create-box-title">➕ Form New Session</h2>
+        <p style="margin: 0; color: var(--navy-600); font-weight: 500; font-size: 0.95rem;">Once created, you can set it as active for the school.</p>
+    </div>
+    <form class="create-form" method="post" action="{% url 'core:principal_academic_year_create' %}">
+        {% csrf_token %}
+        <input type="text" name="name" class="create-input" placeholder="e.g. 2025-2026" required autocomplete="off">
+        <button type="submit" class="btn-create">Initialize Session</button>
+    </form>
+</div>
+
+<!-- Grid List -->
+<div style="margin-top: 2rem;">
+    <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+        📂 Session Library <span style="font-size: 0.8rem; background: var(--navy-100); color: var(--navy-700); padding: 0.2rem 0.6rem; border-radius: 20px;">{{ years|length }}</span>
+    </h2>
+    
+    {% if years %}
+    <div class="ay-grid">
+        {% for year in years %}
+        <div class="ay-card {% if year.is_active %}active-year{% endif %} {% if year.is_locked %}locked-year{% endif %}">
+            
+            <div class="ay-card-top">
+                <div>
+                    <div class="ay-card-name">{{ year.name }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-top: 0.35rem;">Session Profile</div>
+                </div>
+                <div class="ay-status-badges">
+                    {% if year.is_active %}
+                        <span class="badge badge-active"><span style="font-size: 0.9rem;">✅</span> Active</span>
+                    {% else %}
+                        <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                    
+                    {% if year.is_locked %}
+                        <span class="badge badge-locked"><span style="font-size: 0.9rem;">🔒</span> Locked</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="ay-actions">
+                {% if not year.is_active %}
+                <form method="post" action="{% url 'core:principal_academic_year_activate' year.pk %}" style="flex: 1;">
+                    {% csrf_token %}
+                    <button class="btn-sm-action btn-activate" style="width: 100%;">⚡ Set Active</button>
+                </form>
+                {% endif %}
+                
+                <form method="post" action="{% url 'core:principal_academic_year_lock' year.pk %}" style="flex: 1;">
+                    {% csrf_token %}
+                    <button class="btn-sm-action {% if year.is_locked %}btn-unlock{% else %}btn-lock{% endif %}" style="width: 100%;">
+                        {% if year.is_locked %}🔓 Unlock Edit{% else %}🔒 Lock Archive{% endif %}
+                    </button>
+                </form>
+            </div>
+            
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;">📭</div>
+        <h3 style="margin: 0 0 0.5rem; color: var(--navy-900); font-weight: 800; font-size: 1.5rem;">No Sessions Available</h3>
+        <p style="margin: 0; color: var(--navy-600); font-size: 1.1rem;">Create an inaugural academic session above to unlock the platform.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

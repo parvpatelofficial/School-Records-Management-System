@@ -1,0 +1,165 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Student Record — {{ student.name }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_view_academic_year_records' academic_year.id %}" class="nav-link">Records</a>
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_view_academic_year_records' academic_year.id %}" class="back-link">← Back to Records</a>
+    <h1 class="headline">📋 Student Record</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">{{ student.name }} • {{ academic_year.year }}</p>
+
+    {# Student Header #}
+    <div class="dashboard-card" style="background: linear-gradient(135deg, #f0fdf4, #dbeafe); border-left: 4px solid #10b981; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <div style="display:flex;align-items:center;gap:1.5rem;">
+                {% if student.photo %}
+                    <img src="{{ student.photo.url }}" alt="{{ student.name }}" style="width:80px;height:96px;object-fit:cover;border-radius:10px;border:3px solid #10b981;flex-shrink:0;">
+                {% else %}
+                    <div style="width:80px;height:96px;border-radius:10px;border:3px solid #10b981;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0;">👤</div>
+                {% endif %}
+                <div>
+                    <p style="margin: 0 0 0.5rem 0; font-size: 0.875rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Student Information</p>
+                    <p style="margin: 0; font-size: 1.25rem; font-weight: 700;">{{ student.name }}</p>
+                    <p style="margin: 0.25rem 0 0 0; font-size: 0.875rem; color: var(--text-muted);">
+                        Class {{ student_class.name }} • Roll: {{ student.roll_number|default:"—" }} • Admission Year: {{ student.admission_year|default:"—" }}
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'core:principal_student_record_pdf' academic_year.id student.id %}" class="btn-link" style="display: inline-block; background: #dc2626; color: white; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: var(--radius); font-weight: 600; border: none; white-space: nowrap;">
+                📄 Generate PDF
+            </a>
+        </div>
+    </div>
+
+    {# Personal Details #}
+    <h2 style="margin: 2rem 0 1rem; color: var(--blue-800); font-size: 1.2rem;">👤 Personal Details</h2>
+    <div class="dashboard-card">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Name</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600;">{{ student.name }}</p>
+            </div>
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Class</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600;">{{ student_class.name }}</p>
+            </div>
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Roll Number</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600;">{{ student.roll_number|default:"—" }}</p>
+            </div>
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Gender</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600;">{{ student.get_gender_display|default:"—" }}</p>
+            </div>
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Date of Birth</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600;">{{ student.date_of_birth|date:"d M Y"|default:"—" }}</p>
+            </div>
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Admission Year</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem; font-weight: 600;">{{ student.admission_year|default:"—" }}</p>
+            </div>
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Parent Name</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem;">{{ student.parent_name|default:"—" }}</p>
+            </div>
+            <div style="padding: 0.75rem;">
+                <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Phone</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1rem;">{{ student.phone|default:"—" }}</p>
+            </div>
+        </div>
+    </div>
+
+    {# Marks Section #}
+    <h2 style="margin: 2rem 0 1rem; color: var(--blue-800); font-size: 1.2rem;">📊 Marks</h2>
+    {% if marks_by_exam %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem;">
+            {% for exam_type, marks_list in marks_by_exam.items %}
+                <div class="dashboard-card">
+                    <h3 style="margin: 0 0 1rem 0; color: var(--blue-800); font-size: 1.1rem;">
+                        {% for mark in marks_list %}
+                            {% if forloop.first %}{{ mark.exam_type_display }}{% endif %}
+                        {% endfor %}
+                    </h3>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tbody>
+                            {% for mark in marks_list %}
+                                <tr style="border-bottom: 1px solid var(--border);">
+                                    <td style="padding: 0.75rem 0; color: var(--text-muted);">{{ mark.subject }}</td>
+                                    <td style="padding: 0.75rem 0; text-align: right; font-weight: 600;">
+                                        {% if mark.marks %}
+                                            {{ mark.marks }}
+                                        {% else %}
+                                            <span style="color: var(--text-muted);">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="dashboard-card" style="padding: 2rem; text-align: center; background: var(--bg-soft);">
+            <p style="margin: 0; color: var(--text-muted);">No marks recorded for this student.</p>
+        </div>
+    {% endif %}
+
+    {# Attendance Section #}
+    <h2 style="margin: 2rem 0 1rem; color: var(--blue-800); font-size: 1.2rem;">✓ Attendance</h2>
+    <div class="dashboard-card" style="margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="padding: 1rem; background: #dcfce7; border-radius: var(--radius); text-align: center;">
+                <p style="margin: 0; color: #166534; font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Present Days</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1.5rem; font-weight: 700; color: #15803d;">{{ present_count }}</p>
+            </div>
+            <div style="padding: 1rem; background: #fee2e2; border-radius: var(--radius); text-align: center;">
+                <p style="margin: 0; color: #991b1b; font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Absent Days</p>
+                <p style="margin: 0.5rem 0; font-size: 1.5rem; font-weight: 700; color: #dc2626;">{{ absent_count }}</p>
+            </div>
+            <div style="padding: 1rem; background: #dbeafe; border-radius: var(--radius); text-align: center;">
+                <p style="margin: 0; color: #1e40af; font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Days</p>
+                <p style="margin: 0.5rem 0 0; font-size: 1.5rem; font-weight: 700; color: #1e40af;">{{ total_days }}</p>
+            </div>
+        </div>
+
+        {% if attendance_list %}
+            <div class="table-wrapper"><table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_list %}
+                        <tr>
+                            <td>{{ record.date|date:"d M Y" }}</td>
+                            <td>
+                                <span style="background: {% if record.status_class == 'present' %}#dcfce7{% else %}#fee2e2{% endif %}; color: {% if record.status_class == 'present' %}#166534{% else %}#991b1b{% endif %}; padding: 0.25rem 0.75rem; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500;">
+                                    {% if record.status_class == 'present' %}✓{% else %}✗{% endif %} {{ record.status }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+        {% else %}
+            <p style="margin: 0; text-align: center; color: var(--text-muted);">No attendance records found.</p>
+        {% endif %}
+    </div>
+
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="{% url 'core:principal_student_record_pdf' academic_year.id student.id %}" class="btn-link" style="display: inline-block; background: #dc2626; color: white; text-decoration: none; padding: 0.75rem 2rem; border-radius: var(--radius); font-weight: 600; border: none; font-size: 1rem;">
+            📄 Download as PDF
+        </a>
+    </div>
+{% endblock %}

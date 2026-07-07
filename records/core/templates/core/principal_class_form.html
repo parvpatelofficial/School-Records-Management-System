@@ -1,0 +1,143 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">{{ title }}</h1>
+    <p class="subline" style="margin-bottom: 2rem;">Create a new class for your school. Select class, section, and stream (if applicable).</p>
+
+    <div style="max-width: 700px;">
+        <div class="dashboard-card">
+            <form method="post" id="classForm">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div style="background: #fee2e2; border: 2px solid #fca5a5; border-radius: var(--radius); padding: 1rem; margin-bottom: 1.5rem; color: #991b1b;">
+                        <strong>Error:</strong>
+                        <ul style="margin: 0.5rem 0 0 1.5rem;">
+                            {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                {# Grade (Class) Selection #}
+                <div style="margin-bottom: 2rem;">
+                    <label for="{{ form.grade.id_for_label }}" style="font-weight: 700; display: block; margin-bottom: 0.75rem; font-size: 1rem; color: var(--text-primary);">📚 Select Class (Grade)</label>
+                    <div style="position: relative;">
+                        {{ form.grade }}
+                        <style>
+                            #{{ form.grade.id_for_label }} {
+                                width: 100%;
+                                padding: 0.8rem 1rem;
+                                font-size: 1rem;
+                                border: 2px solid var(--border);
+                                border-radius: var(--radius);
+                                background: var(--surface);
+                                cursor: pointer;
+                                transition: all 0.2s ease;
+                            }
+                            #{{ form.grade.id_for_label }}:hover {
+                                border-color: var(--blue-600);
+                            }
+                            #{{ form.grade.id_for_label }}:focus {
+                                outline: none;
+                                border-color: var(--blue-700);
+                                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+                            }
+                        </style>
+                    </div>
+                    {% if form.grade.errors %}<span style="color: #dc2626; font-size: 0.875rem; margin-top: 0.25rem; display: block;">{{ form.grade.errors.0 }}</span>{% endif %}
+                </div>
+
+                {# Section Selection #}
+                <div style="margin-bottom: 2rem;">
+                    <label style="font-weight: 700; display: block; margin-bottom: 1rem; font-size: 1rem; color: var(--text-primary);">🏷️ Select Section</label>
+                    <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem;">
+                        {% for choice in form.section %}
+                            <div style="position: relative;">
+                                {{ choice.tag }}
+                                <label for="{{ choice.id_for_label }}" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 40px; padding: 0.5rem; border: 2px solid var(--border); border-radius: var(--radius); cursor: pointer; font-weight: 600; transition: all 0.2s ease; background: var(--surface); color: var(--text); user-select: none; -webkit-user-select: none;">
+                                    {{ choice.choice_label }}
+                                </label>
+                                <style>
+                                    input[type='radio'][id='{{ choice.id_for_label }}']:checked + label {
+                                        background: var(--blue-600);
+                                        color: #ffffff;
+                                        border-color: var(--blue-700);
+                                        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+                                    }
+                                    input[type='radio'][id='{{ choice.id_for_label }}'] + label:hover {
+                                        border-color: var(--blue-500);
+                                        background: var(--bg-soft);
+                                    }
+                                    input[type='radio'][id='{{ choice.id_for_label }}']:checked + label:hover {
+                                        background: var(--blue-700);
+                                    }
+                                </style>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if form.section.errors %}<span style="color: #dc2626; font-size: 0.875rem; margin-top: 0.5rem; display: block;">{{ form.section.errors.0 }}</span>{% endif %}
+                </div>
+
+                {# Stream Selection (Class 11-12 only) #}
+                <div id="streamSection" style="margin-bottom: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 2px solid var(--blue-300); border-radius: var(--radius); display: none;">
+                    <label style="font-weight: 700; display: block; margin-bottom: 1rem; font-size: 1rem; color: var(--blue-900);">🎓 Select Stream (Class 11-12 only)</label>
+                    <p style="margin: 0 0 1rem; font-size: 0.9rem; color: var(--blue-800);">Choose the academic stream for this class.</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem;">
+                        {% for choice in form.stream %}
+                            <div style="position: relative;">
+                                {{ choice.tag }}
+                                <label for="{{ choice.id_for_label }}" style="display: flex; align-items: center; justify-content: center; width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--blue-300); border-radius: var(--radius); cursor: pointer; font-weight: 600; transition: all 0.2s ease; background: white; color: var(--blue-800); user-select: none; -webkit-user-select: none;">
+                                    {{ choice.choice_label }}
+                                </label>
+                                <style>
+                                    input[type='radio'][id='{{ choice.id_for_label }}']:checked + label {
+                                        background: var(--blue-600);
+                                        color: #ffffff;
+                                        border-color: var(--blue-700);
+                                    }
+                                    input[type='radio'][id='{{ choice.id_for_label }}'] + label:hover {
+                                        background: #f0f4ff;
+                                        border-color: var(--blue-600);
+                                    }
+                                </style>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if form.stream.errors %}<span style="color: #991b1b; font-size: 0.875rem; margin-top: 0.5rem; display: block;">{{ form.stream.errors.0 }}</span>{% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-submit" style="width: 100%; padding: 1rem; font-size: 1.1rem; font-weight: 700;">✓ Add Class</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const gradeSelect = document.getElementById('{{ form.grade.id_for_label }}');
+            const streamSection = document.getElementById('streamSection');
+            
+            function updateStreamVisibility() {
+                const selectedGrade = gradeSelect.value;
+                const isClass11Or12 = selectedGrade === '11' || selectedGrade === '12';
+                streamSection.style.display = isClass11Or12 ? 'block' : 'none';
+                
+                if (!isClass11Or12) {
+                    document.querySelectorAll('input[name="stream"]').forEach(radio => radio.checked = false);
+                }
+            }
+            
+            gradeSelect.addEventListener('change', updateStreamVisibility);
+            updateStreamVisibility();
+        });
+    </script>
+{% endblock %}

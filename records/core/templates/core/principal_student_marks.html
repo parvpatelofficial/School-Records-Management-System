@@ -1,0 +1,49 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Marks — {{ student.name }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_student_list' %}" class="back-link">← Student list</a>
+    <h1 class="headline">Marks — {{ student.name }}</h1>
+    <p class="subline" style="margin-bottom: 1rem;">Class {{ student.student_class.name }}{% if student.roll_number %} · Roll {{ student.roll_number }}{% endif %}</p>
+
+    <div class="dashboard-actions">
+        <a href="{% url 'core:principal_marks_edit' student.id %}" class="btn-link">Edit / Add marks</a>
+        <a href="{% url 'core:principal_student_edit' student.id %}" class="btn-link btn-link-secondary">Edit student data</a>
+    </div>
+
+    <div class="dashboard-card">
+        <h2>Marks</h2>
+        {% if rows %}
+            <div class="table-wrapper"><table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        {% for code, label in exam_types %}
+                            <th>{{ label }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                        <tr>
+                            <td><strong>{{ r.subject }}</strong></td>
+                            {% for v in r.values %}
+                                <td>{% if v != None %}{{ v }}{% else %}—{% endif %}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+        {% else %}
+            <p style="margin: 0; color: var(--text-muted);">No marks yet. Add marks using the button above.</p>
+        {% endif %}
+    </div>
+{% endblock %}

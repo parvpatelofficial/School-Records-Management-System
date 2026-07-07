@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Card — {{ student.name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/landing.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+    <style>
+        .rc-wrap { max-width: 980px; margin: 0 auto; padding: 1.5rem; }
+        .rc-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.5rem; }
+        .rc-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+        .rc-brand { display: flex; align-items: center; gap: 0.9rem; }
+        .rc-logo { width: 64px; height: 64px; border-radius: 999px; object-fit: cover; border: 2px solid var(--blue-200); background: var(--bg-soft); }
+        .rc-title { margin: 0; font-family: var(--font-display); color: var(--blue-800); }
+        .rc-sub { margin: 0.2rem 0 0; color: var(--text-muted); }
+        .rc-meta { margin-top: 1rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+        .rc-meta div { padding: 0.75rem 1rem; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); }
+        .rc-meta strong { color: var(--text); }
+        .rc-actions { margin-bottom: 1rem; display:flex; gap: 0.75rem; flex-wrap: wrap; }
+        @media (max-width: 640px) { .rc-meta { grid-template-columns: 1fr; } }
+        @media print { .rc-actions { display:none; } body::before, body::after { display:none; } }
+    </style>
+</head>
+<body>
+    <div class="rc-wrap">
+        <div class="rc-actions">
+            <a class="btn-link btn-link-secondary" href="{% url 'core:teacher_reportcard_select_student' student_class.id %}">← Back</a>
+            <a class="btn-link" href="#" onclick="window.print(); return false;">Print</a>
+        </div>
+
+        <div class="rc-card">
+            <div class="rc-header">
+                <div class="rc-brand">
+                    {% if principal.school_logo %}
+                        <img class="rc-logo" src="{{ principal.school_logo.url }}" alt="School logo">
+                    {% else %}
+                        <div class="rc-logo" aria-hidden="true"></div>
+                    {% endif %}
+                    <div>
+                        <h1 class="rc-title">{{ principal.school_name|default:"School Name" }}</h1>
+                        <p class="rc-sub">Report Card{% if year %} ({{ year }}){% endif %}</p>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <p class="rc-sub" style="margin:0;">Class {{ student_class.name }}</p>
+                    <p class="rc-sub" style="margin:0;">Overall: <strong style="color: var(--blue-800);">{{ overall_percentage|floatformat:2 }}%</strong></p>
+                    <p class="rc-sub" style="margin:0;">Attendance: <strong style="color: var(--blue-800);">{{ present_count }}/{{ total_sessions }}</strong></p>
+                </div>
+            </div>
+
+            <div class="rc-meta">
+                <div><strong>Student:</strong> {{ student.name }}</div>
+                <div><strong>Roll No:</strong> {{ student.roll_number|default:"—" }}</div>
+                <div><strong>Gender:</strong> {{ student.get_gender_display|default:"—" }}</div>
+                <div><strong>Stream:</strong> {% if student.stream %}{{ student.get_stream_display }}{% else %}—{% endif %}</div>
+                {% if student.date_of_birth %}
+                    <div><strong>DOB:</strong> {{ student.date_of_birth|date:"d M Y" }}</div>
+                {% endif %}
+                {% if student.admission_year %}
+                    <div><strong>Admission Year:</strong> {{ student.admission_year }}</div>
+                {% endif %}
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+                <div class="table-wrapper"><table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            {% for code, label in exam_types %}
+                                <th>{{ label }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td><strong>{{ row.subject }}</strong></td>
+                                {% for v in row.values %}
+                                    <td>{% if v != None %}{{ v }}{% else %}—{% endif %}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+                <div class="table-wrapper"><table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th>Average (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in exam_avg_rows %}
+                            <tr>
+                                <td>{{ r.label }}</td>
+                                <td>{% if r.avg != None %}{{ r.avg|floatformat:2 }}%{% else %}—{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

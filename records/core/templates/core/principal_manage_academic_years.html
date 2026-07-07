@@ -1,0 +1,108 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Manage Academic Years{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">📅 Academic Years</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Create, manage, and lock academic years. When you lock an academic year, all data within it becomes read-only.</p>
+
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+        <a href="{% url 'core:principal_create_academic_year' %}" class="btn-link" style="display: inline-block; background: #2563eb; color: white; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: var(--radius); font-weight: 600;">
+            + New Academic Year
+        </a>
+    </div>
+
+    {% if messages %}
+        <div style="margin-bottom: 1.5rem;">
+            {% for message in messages %}
+                <div class="alert" style="background: {% if 'error' in message.tags %}#fee2e2{% elif 'warning' in message.tags %}#fef3c7{% else %}#dcfce7{% endif %}; color: {% if 'error' in message.tags %}#991b1b{% elif 'warning' in message.tags %}#92400e{% else %}#166534{% endif %}; padding: 1rem; border-radius: var(--radius); border-left: 4px solid {% if 'error' in message.tags %}#fca5a5{% elif 'warning' in message.tags %}#fcd34d{% else %}#86efac{% endif %};">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if academic_years %}
+        <div class="dashboard-card">
+            <div class="table-wrapper"><table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Academic Year</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Records</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ay in academic_years %}
+                        <tr>
+                            <td>
+                                <strong>{{ ay.year }}</strong>
+                            </td>
+                            <td>{{ ay.start_date }}</td>
+                            <td>{{ ay.end_date }}</td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    {% if ay.is_active %}
+                                        <span style="background: #dcfce7; color: #166534; padding: 0.25rem 0.75rem; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500;">✓ Active</span>
+                                    {% endif %}
+                                    {% if ay.is_locked %}
+                                        <span style="background: #fee2e2; color: #991b1b; padding: 0.25rem 0.75rem; border-radius: var(--radius); font-size: 0.875rem; font-weight: 500;">🔒 Locked</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <a href="{% url 'core:principal_view_academic_year_records' ay.id %}"
+                                   class="btn-link"
+                                   style="background: #2563eb; color: white; padding: 0.5rem 1.1rem; border: none; border-radius: var(--radius); font-weight: 600; text-decoration: none; display: inline-block;">
+                                    📄 View Records
+                                </a>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    {% if not ay.is_locked %}
+                                        {% if not ay.is_active %}
+                                            <form method="post" action="{% url 'core:principal_select_academic_year' %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="academic_year_id" value="{{ ay.id }}">
+                                                <button type="submit" class="btn-link" style="background: #3b82f6; color: white; padding: 0.5rem 1rem; border: none; cursor: pointer; font-weight: 500; border-radius: var(--radius);">
+                                                    🔄 Select
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                        <form method="post" action="{% url 'core:principal_lock_academic_year' %}" style="display: inline;">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="academic_year_id" value="{{ ay.id }}">
+                                            <button type="submit" class="btn-link" style="background: #ef4444; color: white; padding: 0.5rem 1rem; border: none; cursor: pointer; font-weight: 500; border-radius: var(--radius);" onclick="return confirm('Lock this academic year? All data will become read-only.');">
+                                                🔐 Lock
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span style="color: var(--text-muted); font-size: 0.875rem;">All actions disabled (locked)</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+        </div>
+    {% else %}
+        <div class="dashboard-card" style="padding: 2rem; text-align: center; background: var(--bg-soft);">
+            <p style="margin: 0; color: var(--text-muted); font-size: 1.1rem;">📭 No academic years created yet.</p>
+            <p style="margin: 0.5rem 0 0 0; color: var(--text-muted); font-size: 0.95rem;">
+                <a href="{% url 'core:principal_create_academic_year' %}" style="color: #2563eb; text-decoration: none; font-weight: 600;">Create your first academic year →</a>
+            </p>
+        </div>
+    {% endif %}
+{% endblock %}

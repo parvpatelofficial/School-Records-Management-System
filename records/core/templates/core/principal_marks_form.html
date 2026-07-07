@@ -1,0 +1,41 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — {{ student.name }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_student_marks' student.id %}" class="back-link">← Back to marks</a>
+    <h1 class="headline">{{ title }}</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">{{ student.name }} · Class {{ student.student_class.name }}</p>
+
+    <div class="dashboard-card" style="max-width: 420px;">
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <ul class="form-errors">
+                    {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+            <div class="form-group">
+                <label for="id_subject">Subject</label>
+                {{ form.subject }}
+                {% if form.subject.errors %}<span class="field-error">{{ form.subject.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_marks_obtained">Marks</label>
+                {{ form.marks_obtained }}
+            </div>
+            <div class="form-group">
+                <label for="id_term">Term (optional)</label>
+                {{ form.term }}
+            </div>
+            <button type="submit" class="btn btn-submit">Add marks</button>
+        </form>
+    </div>
+{% endblock %}

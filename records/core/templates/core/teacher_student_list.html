@@ -1,0 +1,319 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Student Records — Teacher Dashboard{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_dashboard' %}" class="nav-link">Dashboard</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .filter-bar {
+        background: white;
+        padding: 1.25rem 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border-navy);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        align-items: flex-end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .filter-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+    }
+
+    .filter-select {
+        padding: 0.6rem 1rem;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        color: #1e293b;
+        background-color: #fff;
+        min-width: 180px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .filter-select:focus {
+        border-color: #2563eb;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .class-section {
+        margin-bottom: 3rem;
+    }
+
+    .class-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .class-title {
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin: 0;
+    }
+
+    .class-count {
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 0.25rem 0.75rem;
+        border-radius: 2rem;
+        border: 1px solid #dbeafe;
+    }
+
+    .student-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .student-card {
+        background: white;
+        border: 1px solid var(--border-navy);
+        border-radius: 1rem;
+        padding: 1.5rem;
+        position: relative;
+        transition: all 0.2s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .student-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 20px -8px rgba(0,0,0,0.1);
+        border-color: #93c5fd;
+    }
+
+    .card-top {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .student-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        border: 1px solid #e2e8f0;
+    }
+
+    .student-info h4 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        color: #1e293b;
+    }
+
+    .student-info p {
+        margin: 0.15rem 0 0;
+        font-size: 0.85rem;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .student-details {
+        background: #f8fafc;
+        border-radius: 0.75rem;
+        padding: 1rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .detail-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+    }
+
+    .detail-value {
+        color: #334155;
+        font-weight: 600;
+    }
+
+    .info-footer {
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid #f1f5f9;
+        font-size: 0.8rem;
+        font-style: italic;
+        color: #94a3b8;
+        text-align: center;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: #f8fafc;
+        border: 2px dashed #e2e8f0;
+        border-radius: 1.5rem;
+        color: #64748b;
+    }
+
+    .btn-clear {
+        color: #ef4444;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+        .student-grid {
+            grid-template-columns: 1fr;
+        }
+        .filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+</style>
+
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'core:teacher_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="page-headline" style="margin-top: 1rem;">👥 Student Records</h1>
+    <p class="page-subline">Browse and manage student data. Use the filters below to find specific records.</p>
+</div>
+
+<form method="get" class="filter-bar">
+    <div class="filter-group">
+        <label class="filter-label">Filter by Class</label>
+        <select name="class" class="filter-select" onchange="this.form.submit()">
+            <option value="">All Classes</option>
+            {% for c in classes %}
+                <option value="{{ c.id }}" {% if selected_class_id|add:0 == c.id %}selected{% endif %}>
+                    Class {{ c.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label class="filter-label">Filter by Gender</label>
+        <select name="gender" class="filter-select" onchange="this.form.submit()">
+            <option value="">All Genders</option>
+            <option value="BOY" {% if selected_gender == "BOY" %}selected{% endif %}>Boys Only</option>
+            <option value="GIRL" {% if selected_gender == "GIRL" %}selected{% endif %}>Girls Only</option>
+        </select>
+    </div>
+
+    {% if selected_class_id or selected_gender %}
+    <div style="align-self: center; margin-bottom: 0.35rem;">
+        <a href="{% url 'core:teacher_student_list' %}" class="btn-clear">✕ Clear Filters</a>
+    </div>
+    {% endif %}
+</form>
+
+{% if students %}
+    {% regroup students by student_class as class_groups %}
+    {% for group in class_groups %}
+        <section class="class-section">
+            <div class="class-header">
+                <h3 class="class-title">Class {{ group.grouper.name }}</h3>
+                <span class="class-count">{{ group.list|length }} Student{{ group.list|length|pluralize }}</span>
+            </div>
+            
+            <div class="student-grid">
+                {% for s in group.list %}
+                    <div class="student-card">
+                        <div class="card-top">
+                            <div class="student-avatar" style="overflow:hidden;padding:0;">
+                                {% if s.photo %}
+                                    <img src="{{ s.photo.url }}" alt="{{ s.name }}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
+                                {% else %}
+                                    {% if s.gender == 'GIRL' %}👧{% else %}👦{% endif %}
+                                {% endif %}
+                            </div>
+                            <div class="student-info">
+                                <h4>{{ s.name }}</h4>
+                                <p>Roll #{{ s.roll_number|default:"—" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="student-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Admission Year</span>
+                                <span class="detail-value">{{ s.admission_year|default:"—" }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Gender</span>
+                                <span class="detail-value">{{ s.get_gender_display|default:"—" }}</span>
+                            </div>
+                            <div class="detail-item" style="grid-column: span 2;">
+                                <span class="detail-label">Parent / Guardian</span>
+                                <span class="detail-value">{{ s.parent_name|default:"—" }}</span>
+                            </div>
+                            {% if s.phone %}
+                            <div class="detail-item" style="grid-column: span 2;">
+                                <span class="detail-label">Contact</span>
+                                <span class="detail-value">{{ s.phone }}</span>
+                            </div>
+                            {% endif %}
+                            {% if s.date_of_birth %}
+                            <div class="detail-item" style="grid-column: span 2;">
+                                <span class="detail-label">Date of Birth</span>
+                                <span class="detail-value">{{ s.date_of_birth|date:"d M Y" }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-footer">
+                            ReadOnly Profile
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+{% else %}
+    <div class="no-data">
+        <div style="font-size: 4rem; margin-bottom: 1.5rem;">🔎</div>
+        <h3>No students found</h3>
+        <p>Try adjusting your filters or contact the principal to ensure data is correctly assigned to you.</p>
+        <div style="margin-top: 1.5rem;">
+            <a href="{% url 'core:teacher_student_list' %}" class="btn" style="background: var(--grad-navy); color: white; padding: 0.75rem 2rem; text-decoration: none; border-radius: 2rem; font-weight: 600;">Reset All Filters</a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

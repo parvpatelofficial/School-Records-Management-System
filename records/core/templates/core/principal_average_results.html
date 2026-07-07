@@ -1,0 +1,106 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Average Results{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">Average Results</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">View average marks across all classes and individual students. Click on a class to see per-student averages.</p>
+
+    {# Filter by Class #}
+    <form method="get" class="toolbar">
+        <label for="class">Select Class:</label>
+        <select name="class" id="class" onchange="this.form.submit()">
+            <option value="">View All Classes</option>
+            {% for c in classes %}
+                <option value="{{ c.id }}" {% if selected_class_id == c.id|stringformat:"d" %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {# Class-wise Average Results #}
+    {% if not selected_class %}
+        <div style="margin-bottom: 2rem;">
+            <h2 style="color: var(--blue-800); margin-bottom: 1rem;">📊 Class-wise Average Results</h2>
+            
+            {% if class_stats %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+                    {% for stat in class_stats %}
+                        <a href="?class={{ stat.class.id }}" style="text-decoration: none;">
+                            <div class="dashboard-card" style="cursor: pointer; transition: all 0.2s ease; border-left: 4px solid var(--blue-600);">
+                                <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem;">
+                                    <h3 style="margin: 0; color: var(--blue-800); font-size: 1.1rem;">📚 Class {{ stat.class.name }}</h3>
+                                </div>
+                                <div style="background: var(--bg-soft); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                                        <span style="font-size: 2rem; font-weight: 700; color: var(--blue-600);">{{ stat.average }}</span>
+                                        <span style="color: var(--text-muted); font-size: 0.9rem;">/100</span>
+                                    </div>
+                                    <p style="margin: 0; color: var(--text-muted); font-size: 0.85rem;">Class Average</p>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                                    <div>
+                                        <p style="margin: 0; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Students</p>
+                                        <p style="margin: 0.25rem 0 0; font-size: 1.2rem; font-weight: 700; color: var(--text);">{{ stat.num_students }}</p>
+                                    </div>
+                                    <div>
+                                        <p style="margin: 0; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Marks Recorded</p>
+                                        <p style="margin: 0.25rem 0 0; font-size: 1.2rem; font-weight: 700; color: var(--text);">{{ stat.num_marks_records }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="dashboard-card" style="padding: 2rem; text-align: center;">
+                    <p style="margin: 0; color: var(--text-muted); font-size: 1.1rem;">📭 No marks recorded yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {# Student-wise Results for Selected Class #}
+    {% if selected_class %}
+        <div style="margin-bottom: 2rem;">
+            <h2 style="color: var(--blue-800); margin-bottom: 1rem;">📈 Student Averages for Class {{ selected_class.name }}</h2>
+            
+            {% if student_stats %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+                    {% for stat in student_stats %}
+                        <div class="dashboard-card" style="border-left: 4px solid var(--blue-500);">
+                            <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem;">
+                                <div>
+                                    <h3 style="margin: 0; color: var(--text); font-size: 1rem;">{{ stat.student.name }}</h3>
+                                    <p style="margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-muted);">Roll: {{ stat.student.roll_number|default:"—" }}</p>
+                                </div>
+                            </div>
+                            <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem;">
+                                <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+                                    <span style="font-size: 2.2rem; font-weight: 700; color: var(--blue-700);">{{ stat.average }}</span>
+                                    <span style="color: var(--blue-600); font-size: 0.9rem; margin-bottom: 0.25rem;">/100</span>
+                                </div>
+                                <p style="margin: 0.5rem 0 0; color: var(--blue-700); font-size: 0.85rem; font-weight: 600;">Average Marks</p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                                <span>📋 {{ stat.num_marks }} mark records</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="dashboard-card" style="padding: 2rem; text-align: center;">
+                    <p style="margin: 0; color: var(--text-muted); font-size: 1.1rem;">📭 No marks recorded for this class yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+{% endblock %}

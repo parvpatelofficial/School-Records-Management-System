@@ -1,0 +1,170 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_dashboard' %}" class="nav-link">Dashboard</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .notif-form-container {
+        max-width: 750px;
+        margin: 0;
+    }
+
+    .notif-field-group {
+        margin-bottom: 2rem;
+    }
+
+    .notif-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 850;
+        color: var(--navy-700);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.65rem;
+    }
+
+    .notif-input {
+        width: 100%;
+        padding: 0.85rem 1.25rem;
+        border: 2px solid var(--border-navy);
+        border-radius: 0.75rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--navy-900);
+        transition: all 0.2s;
+        background: white;
+    }
+
+    .notif-input:focus {
+        border-color: var(--navy-600);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+        background: #fcfdfe;
+    }
+
+    .notif-textarea {
+        min-height: 180px;
+        line-height: 1.6;
+        resize: vertical;
+    }
+
+    .notif-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 1em;
+    }
+
+    .error-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-top: 0.5rem;
+        color: #dc2626;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+</style>
+
+<div class="notif-form-container">
+    <!-- Header & Nav -->
+    <div style="margin-bottom: 2.5rem;">
+        <a href="{% url 'core:teacher_dashboard' %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+            ← Back to Dashboard
+        </a>
+        <h1 style="font-size: 1.75rem; font-weight: 850; color: var(--navy-900); margin: 0; letter-spacing: -0.02em;">
+            Compose Announcement
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500; margin-top: 0.35rem;">
+            Broadcast official updates to students and staff across the portal.
+        </p>
+    </div>
+
+    <!-- Form Card -->
+    <div style="background: white; border: 1.5px solid var(--border-navy); border-radius: 1rem; padding: 2.5rem; box-shadow: var(--shadow-sm);">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <!-- Title Field -->
+            <div class="notif-field-group">
+                <label for="{{ form.title.id_for_label }}" class="notif-label">Circular Title</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                <div class="error-badge">⚠️ {{ form.title.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Target Selection (Principal only usually) -->
+            {% if form.target %}
+            <div class="notif-field-group">
+                <label for="{{ form.target.id_for_label }}" class="notif-label">Recipient Audience</label>
+                {{ form.target }}
+                {% if form.target.errors %}
+                <div class="error-badge">⚠️ {{ form.target.errors.0 }}</div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Class Selection (Targeting Specific Group) -->
+            <div class="notif-field-group">
+                <label for="{{ form.student_class.id_for_label }}" class="notif-label">Target Class (Optional)</label>
+                {{ form.student_class }}
+                {% if form.student_class.errors %}
+                <div class="error-badge">⚠️ {{ form.student_class.errors.0 }}</div>
+                {% endif %}
+                <p style="margin: 0.75rem 0 0 0; font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">
+                    Select a class to target specific students. Leave as <strong style="color: var(--navy-700);">"Broadcast to All Classes"</strong> to reach everyone in the current active year.
+                </p>
+            </div>
+
+            <!-- Message Body -->
+            <div class="notif-field-group">
+                <label for="{{ form.message.id_for_label }}" class="notif-label">Message Content</label>
+                {{ form.message }}
+                {% if form.message.errors %}
+                <div class="error-badge">⚠️ {{ form.message.errors.0 }}</div>
+                {% endif %}
+                <p style="margin: 0.75rem 0 0 0; font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">
+                    Your message will be formatted for high readability on the recipient's dashboard.
+                </p>
+            </div>
+
+            <!-- Commit Section -->
+            <div style="margin-top: 3rem; padding-top: 2rem; border-top: 2px solid var(--navy-50); display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 280px; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; line-height: 1.4;">
+                    Pushing this update will notify all users in the selected group immediately. Ensure the title is concise and professional.
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-submit" style="min-width: 200px; padding: 0.85rem 2rem; font-weight: 850;">
+                        Broadcast Update →
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Styling the raw Django inputs to match our system
+    document.addEventListener('DOMContentLoaded', function() {
+        const titleField = document.querySelector('input[name="title"]');
+        const targetField = document.querySelector('select[name="target"]');
+        const studentClassField = document.querySelector('select[name="student_class"]');
+        const messageField = document.querySelector('textarea[name="message"]');
+
+        if(titleField) titleField.classList.add('notif-input');
+        if(targetField) targetField.classList.add('notif-input', 'notif-select');
+        if(studentClassField) studentClassField.classList.add('notif-input', 'notif-select');
+        if(messageField) messageField.classList.add('notif-input', 'notif-textarea');
+    });
+</script>
+{% endblock %}

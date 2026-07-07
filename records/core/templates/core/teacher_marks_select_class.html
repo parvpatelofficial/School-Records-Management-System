@@ -1,0 +1,33 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Add Marks — Select Class{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:teacher_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">Add Marks</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">First select the class.</p>
+
+    <div class="dashboard-card" style="max-width: 520px;">
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="class_id">Class</label>
+                <select name="class_id" id="class_id" required style="width: 100%; padding: 0.85rem 1rem; font-size: 1rem; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg-soft);">
+                    <option value="">Select class</option>
+                    {% for c in classes %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-submit">Next</button>
+        </form>
+    </div>
+{% endblock %}
+

@@ -1,0 +1,187 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Attendance History{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Premium Form Styling */
+.page-header-wrapper { margin-bottom: 2.5rem; }
+.filter-card { background: white; border-radius: 1.25rem; padding: 1.75rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03); margin-bottom: 2rem; border: 1px solid var(--border-navy); display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap; }
+.filter-group { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 220px; }
+.filter-label { font-size: 0.8rem; font-weight: 700; color: var(--navy-600); text-transform: uppercase; letter-spacing: 0.05em; }
+.filter-input { width: 100%; padding: 0.85rem 1.25rem; border: 1.5px solid var(--border-navy); border-radius: 0.75rem; font-size: 0.95rem; color: var(--navy-900); font-family: inherit; transition: all 0.2s ease; background: #fff; }
+.filter-input:focus { border-color: var(--navy-500); outline: none; box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1); }
+.btn-filter { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; border: none; padding: 0.85rem 2rem; border-radius: 0.75rem; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; height: 48px; min-width: 140px; }
+.btn-filter:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.2); filter: brightness(1.1); }
+.btn-clear { text-decoration: none; color: #ef4444; font-weight: 700; font-size: 0.9rem; padding: 0.75rem 1rem; border-radius: 0.5rem; transition: background 0.2s; display: inline-flex; align-items: center; height: 48px; }
+.btn-clear:hover { background: #fee2e2; }
+
+/* Table Styling */
+.premium-table-card { background: white; border-radius: 1.25rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border-navy); overflow: hidden; }
+.table-header { padding: 1.5rem 2rem; background: var(--navy-50); border-bottom: 1.5px solid var(--border-navy); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.table-title { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--navy-900); display: flex; align-items: center; gap: 0.5rem; }
+
+.history-table { width: 100%; border-collapse: collapse; }
+.history-table th { text-align: left; padding: 1.25rem 2rem; font-size: 0.75rem; font-weight: 800; color: var(--navy-600); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--border-navy); background: white; }
+.history-table td { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-navy); color: var(--text-color); vertical-align: middle; transition: background 0.2s; }
+.history-table tbody tr:hover td { background: #f8fafc; }
+
+/* Badges */
+.status-badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem; border-radius: 50px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; }
+.status-locked { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+.status-open { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+
+/* Actions */
+.action-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1.25rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; color: var(--navy-700); background: white; border: 1.5px solid var(--border-navy); border-radius: 0.5rem; transition: all 0.2s; }
+.action-btn:hover { background: var(--navy-50); color: var(--navy-900); border-color: var(--navy-300); transform: translateY(-1px); }
+
+/* Empty state */
+.empty-state { padding: 5rem 2rem; text-align: center; background: #f8fafc; }
+.empty-icon { font-size: 4rem; margin-bottom: 1.25rem; opacity: 0.5; }
+</style>
+
+<div class="page-header-wrapper">
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; background: white; border: 1.5px solid var(--border-navy); border-radius: 0.5rem; text-decoration: none; color: var(--navy-700); font-weight: 700; margin-bottom: 1.5rem; transition: all 0.2s; font-size: 0.9rem;">
+        ← Back to Dashboard
+    </a>
+    <h1 class="page-headline" style="margin: 0; font-size: 2.25rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em;">📜 Attendance History</h1>
+    <p class="page-subline" style="margin-top: 0.75rem; color: var(--text-muted); font-size: 1.05rem; font-weight: 500;">Filter attendance logs by class and date. Review modifications or unlock past archives.</p>
+</div>
+
+<form method="get" class="filter-card">
+    <div class="filter-group">
+        <label for="class" class="filter-label">Filter by Class</label>
+        <div style="position: relative;">
+            <select name="class" id="class" class="filter-input" onchange="this.form.submit()" style="appearance: none; cursor: pointer;">
+                <option value="">🏫 All classes</option>
+                {% for c in classes %}
+                    <option value="{{ c.id }}" {% if selected_class_id == c.id|stringformat:"d" %}selected{% endif %}>Class {{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <div style="position: absolute; right: 1.25rem; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 0.8rem; color: var(--navy-400);">▼</div>
+        </div>
+    </div>
+
+    <div class="filter-group">
+        <label for="date" class="filter-label">Filter by Date</label>
+        <input type="date" name="date" id="date" value="{{ selected_date|default:'' }}" class="filter-input" onchange="this.form.submit()">
+    </div>
+
+    <div style="display: flex; gap: 1rem; align-items: center;">
+        <button type="submit" class="btn-filter">Apply Filters</button>
+        {% if selected_class_id or selected_date %}
+            <a href="{% url 'core:principal_attendance_history' %}" class="btn-clear">✕ Clear Filters</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="premium-table-card">
+    <div class="table-header">
+        <h2 class="table-title">📅 Search Results</h2>
+        <span style="font-size: 0.75rem; font-weight: 800; color: var(--navy-700); background: white; padding: 0.4rem 1rem; border-radius: 50px; border: 1.5px solid var(--border-navy); text-transform: uppercase; letter-spacing: 0.05em;">
+            {{ sessions|length }} Record{% if sessions|length != 1 %}s{% endif %} Found
+        </span>
+    </div>
+
+    {% if sessions %}
+        <div style="overflow-x: auto;">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th style="width: 15%;">Session Date</th>
+                        <th style="width: 22%;">Class Profile</th>
+                        <th style="width: 23%;">Recorded By</th>
+                        <th style="width: 15%">Status</th>
+                        <th style="width: 10%; text-align: center;">Lock Setting</th>
+                        <th style="width: 15%; text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sessions %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 800; color: var(--navy-900); font-size: 1.05rem;">{{ s.date|date:"d M, Y" }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-top: 0.25rem;">{{ s.date|date:"l" }}</div>
+                            </td>
+                            <td>
+                                <div style="display: inline-flex; align-items: center; gap: 1rem;">
+                                    <div style="width: 44px; height: 44px; border-radius: 10px; background: #e0e7ff; color: #3730a3; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; border: 1.5px solid #c7d2fe; flex-shrink: 0;">
+                                        C{{ s.student_class.grade }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 800; color: var(--navy-900); font-size: 1rem;">Class {{ s.student_class.name }}</div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-top: 0.15rem;">Attendance Roster</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    {% if s.taken_by %}
+                                        {% if s.taken_by.photo %}
+                                            <img src="{{ s.taken_by.photo.url }}" alt="Teacher" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--border-navy); flex-shrink: 0;">
+                                        {% else %}
+                                            <div style="width: 34px; height: 34px; border-radius: 50%; background: var(--navy-100); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; border: 1.5px solid var(--border-navy); flex-shrink: 0;">
+                                                👨‍🏫
+                                            </div>
+                                        {% endif %}
+                                        <div style="font-weight: 700; font-size: 0.95rem; color: var(--navy-800);">
+                                            {% if s.taken_by.user.first_name or s.taken_by.user.last_name %}
+                                                {{ s.taken_by.user.first_name }} {{ s.taken_by.user.last_name }}
+                                            {% else %}
+                                                @{{ s.taken_by.user.username }}
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <div style="width: 34px; height: 34px; border-radius: 50%; background: #fef08a; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; border: 1.5px solid #fde047; flex-shrink: 0;">
+                                            👑
+                                        </div>
+                                        <span style="font-size: 0.9rem; font-weight: 700; color: #854d0e;">Principal Override</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if s.locked %}
+                                    <span class="status-badge status-locked">
+                                        <span style="font-size: 0.9rem;">🔒</span> Locked
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-open">
+                                        <span style="font-size: 0.9rem;">✏️</span> Modifiable
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: center;">
+                                <form method="post" action="{% url 'core:principal_attendance_toggle_lock' s.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="action-btn" style="padding: 0.4rem 0.6rem; justify-content: center; min-width: 44px; {% if s.locked %}background: #fef2f2; color: #991b1b; border-color: #fca5a5;{% else %}background: #f0fdf4; color: #166534; border-color: #86efac;{% endif %}" title="{% if s.locked %}Click to Unlock{% else %}Click to Lock{% endif %}">
+                                        {% if s.locked %}🔓{% else %}🔒{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="{% url 'core:principal_attendance_edit' s.student_class.id s.date|date:'Y-m-d' %}" class="action-btn">
+                                    <span>{% if s.locked %}Review{% else %}Edit{% endif %}</span> <span style="font-size: 1.1rem; line-height: 1;">→</span>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📂</div>
+            <h3 style="margin: 0 0 0.5rem; color: var(--navy-900); font-size: 1.5rem; font-weight: 800;">No Records Found</h3>
+            <p style="margin: 0; color: var(--text-muted); font-size: 1rem;">We couldn't find any attendance logs matching your current filters. Try adjusting the date or class.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

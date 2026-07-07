@@ -1,0 +1,134 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Student Accounts — Registry{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_notifications' %}" class="nav-link">Notifications</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .account-status-vibrant {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .vibrant-active { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .vibrant-missing { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .username-tag {
+        background: var(--navy-50);
+        color: var(--navy-800);
+        padding: 0.35rem 0.65rem;
+        border-radius: 6px;
+        font-family: 'JetBrains Mono', 'Monaco', monospace;
+        font-size: 0.85rem;
+        border: 1px solid var(--border-navy);
+        font-weight: 700;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+    }
+</style>
+
+<!-- Header Section -->
+<div style="margin-bottom: 2.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+            <a href="{% url 'core:teacher_dashboard' %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                ← Back to Dashboard
+            </a>
+            <h1 style="font-size: 1.75rem; font-weight: 850; color: var(--navy-900); margin: 0; letter-spacing: -0.02em;">
+                Credential Registry
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500; margin-top: 0.25rem;">
+                Monitoring digital identities and login access for your student body.
+            </p>
+        </div>
+        
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'core:teacher_create_student_account' %}" class="btn-xs" style="text-decoration: none; padding: 0.6rem 1.25rem; font-weight: 800; box-shadow: var(--shadow-sm);">
+                ➕ Create Account
+            </a>
+        </div>
+    </div>
+
+    <!-- Class-wise Partitioned Roster -->
+    {% if classes_dict %}
+        {% for class_name, items in classes_dict.items %}
+        <div class="partition-container" style="margin-bottom: 3.5rem;">
+            <div class="partition-header" style="margin-bottom: 1.25rem;">
+                <div class="partition-icon" style="background: var(--navy-100); color: var(--navy-800); width: 44px; height: 44px;">📚</div>
+                <div class="partition-info">
+                    <h2 style="font-size: 1.15rem; font-weight: 850;">Class {{ class_name }}</h2>
+                    <p style="font-size: 0.75rem;">{{ items|length }} Students registered in this bracket</p>
+                </div>
+            </div>
+
+            <div style="background: white; border: 1.5px solid var(--border-navy); border-radius: 0.85rem; overflow: hidden; box-shadow: var(--shadow-sm);">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--navy-50); border-bottom: 1.5px solid var(--border-navy);">
+                            <th style="padding: 0.85rem 1.75rem; text-align: left; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Student Identity</th>
+                            <th style="padding: 0.85rem 1.75rem; text-align: left; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Roll</th>
+                            <th style="padding: 0.85rem 1.75rem; text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Access Status</th>
+                            <th style="padding: 0.85rem 1.75rem; text-align: right; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Allocated Username</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr style="border-bottom: 1px solid var(--border-navy); transition: background 0.15s;" onmouseover="this.style.background='var(--navy-50)'" onmouseout="this.style.background='white'">
+                            <td style="padding: 1rem 1.75rem;">
+                                <div style="display: flex; align-items: center; gap: 0.85rem;">
+                                    <div style="width: 32px; height: 32px; background: white; border: 1px solid var(--border-navy); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; box-shadow: var(--shadow-xs);">
+                                        👤
+                                    </div>
+                                    <div style="font-weight: 700; color: var(--navy-900); font-size: 0.95rem;">{{ item.student.name }}</div>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem 1.75rem; font-weight: 700; color: var(--navy-600); font-size: 0.9rem;">
+                                {{ item.student.roll_number|default:"—" }}
+                            </td>
+                            <td style="padding: 1rem 1.75rem; text-align: center;">
+                                {% if item.has_account %}
+                                    <span class="account-status-vibrant vibrant-active">
+                                        <span style="width: 5px; height: 5px; background: #10b981; border-radius: 50%;"></span> Active
+                                    </span>
+                                {% else %}
+                                    <span class="account-status-vibrant vibrant-missing">
+                                        <span style="width: 5px; height: 5px; background: #ef4444; border-radius: 50%;"></span> No Account
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem 1.75rem; text-align: right;">
+                                {% if item.username != '—' %}
+                                    <span class="username-tag">{{ item.username }}</span>
+                                {% else %}
+                                    <a href="{% url 'core:teacher_create_student_account' %}" style="font-size: 0.75rem; font-weight: 700; color: var(--navy-500); text-decoration: none; border-bottom: 1px dashed var(--navy-300);">Create Entry →</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="padding: 5rem 2rem; background: white; border: 2.5px dashed var(--border-navy); border-radius: 1.5rem; text-align: center;">
+            <div style="font-size: 3.5rem; margin-bottom: 1.5rem; opacity: 0.4;">📭</div>
+            <h3 style="font-size: 1.5rem; font-weight: 850; color: var(--navy-900); margin: 0;">Roster Empty</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">No students found in your assigned registry.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

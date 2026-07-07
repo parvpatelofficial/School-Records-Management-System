@@ -1,0 +1,143 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Student Records — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Local premium table tweaks */
+.data-table th { background: var(--bg-light); color: var(--navy-700); font-weight: 700; padding: 1rem; border-bottom: 2px solid var(--border); }
+.data-table td { padding: 1rem; color: var(--text-color); vertical-align: middle; }
+.student-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--navy-50); color: var(--navy-700); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; margin-right: 0.75rem; font-size: 0.9rem; }
+.badge { padding: 0.25rem 0.65rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-pink { background: #fce7f3; color: #be185d; }
+.badge-gray { background: #f3f4f6; color: #4b5563; }
+.action-links { display: flex; gap: 0.5rem; justify-content: flex-end; }
+</style>
+
+    <a href="{% url 'core:principal_dashboard' %}" class="back-link" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: var(--bg-white); border: 1px solid var(--border); border-radius: 0.5rem; text-decoration: none; color: var(--navy-700); font-weight: 600; margin-bottom: 1.5rem; transition: 0.2s;">← Back to Dashboard</a>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <h1 class="page-headline" style="margin: 0;">👥 Student Records</h1>
+            <p class="page-subline" style="margin: 0.25rem 0 0;">View, edit, and manage all your student data and performance metrics.</p>
+        </div>
+        <a href="{% url 'core:principal_student_add' %}" class="btn-primary" style="text-decoration: none; display: inline-flex; padding: 0.6rem 1.25rem; border-radius: 0.5rem; background: var(--navy-600); color: white; font-weight: 600;">+ New Admission</a>
+    </div>
+
+    <!-- Filters -->
+    <div class="dashboard-card" style="padding: 1rem 1.5rem; margin-bottom: 2rem;">
+        <form method="get" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <label for="class" style="font-weight: 600; color: var(--navy-800); font-size: 0.9rem;">Filter by Class:</label>
+                <select name="class" id="class" onchange="this.form.submit()" style="padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--bg-soft); font-weight: 500;">
+                    <option value="">All Classes</option>
+                    {% for c in classes %}
+                        <option value="{{ c.id }}" {% if selected_class_id == c.id|stringformat:"d" %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <label for="gender" style="font-weight: 600; color: var(--navy-800); font-size: 0.9rem;">Gender:</label>
+                <select name="gender" id="gender" onchange="this.form.submit()" style="padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--bg-soft); font-weight: 500;">
+                    <option value="">All</option>
+                    <option value="BOY" {% if selected_gender == "BOY" %}selected{% endif %}>Boys</option>
+                    <option value="GIRL" {% if selected_gender == "GIRL" %}selected{% endif %}>Girls</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- List -->
+    {% if students %}
+        <div class="table-wrapper">
+            <table class="data-table grouped-table" style="white-space: nowrap;">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">Roll No.</th>
+                        <th style="width: 25%;">Student Name</th>
+                        <th style="width: 15%;">Gender</th>
+                        <th style="width: 15%;">Admission Year</th>
+                        <th style="width: 20%;">Parent/Guardian Info</th>
+                        <th style="width: 20%; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% regroup students by student_class as class_groups %}
+                    {% for group in class_groups %}
+                        <tr class="class-header-row">
+                            <td colspan="6" style="background: var(--navy-50); color: var(--navy-800); font-weight: 700; padding: 0.85rem 1rem; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em; border-top: 2px solid var(--border); border-bottom: 1px solid var(--border);">
+                                Class {{ group.grouper.name }}
+                            </td>
+                        </tr>
+                        {% for s in group.list %}
+                        <tr style="border-bottom: 1px solid var(--border); transition: background-color 0.2s ease;">
+                            <td>
+                                <span style="font-weight: 600; color: var(--gray-600);">{{ s.roll_number|default:"—" }}</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center;">
+                                    {% if s.photo %}
+                                        <img src="{{ s.photo.url }}" alt="{{ s.name }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:0.75rem;border:2px solid #dbeafe;">
+                                    {% else %}
+                                        <div class="student-avatar">{{ s.name.0|default:"?"|upper }}</div>
+                                    {% endif %}
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--navy-900);">{{ s.name }}</div>
+                                        {% if s.stream %}
+                                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Stream: {{ s.get_stream_display }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if s.gender == 'BOY' %}
+                                    <span class="badge badge-blue">👦 Boy</span>
+                                {% elif s.gender == 'GIRL' %}
+                                    <span class="badge badge-pink">👧 Girl</span>
+                                {% else %}
+                                    <span class="badge badge-gray">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span style="font-weight: 500;">{{ s.admission_year|default:"—" }}</span>
+                            </td>
+                            <td>
+                                <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-color);">{{ s.parent_name|default:"—" }}</div>
+                                {% if s.phone %}
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">📞 {{ s.phone }}</div>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                <div class="action-links">
+                                    <a href="{% url 'core:principal_student_edit' s.id %}" class="btn btn-sm" style="display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.8rem; font-size: 0.8rem; background: var(--bg-soft); color: var(--navy-700); border: 1px solid var(--border); border-radius: 0.4rem; text-decoration: none; font-weight: 600;">
+                                        ✏️ Edit
+                                    </a>
+                                    <a href="{% url 'core:principal_student_marks' s.id %}" class="btn btn-sm" style="display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.8rem; font-size: 0.8rem; background: #059669; color: white; border: none; border-radius: 0.4rem; text-decoration: none; font-weight: 600;">
+                                        📊 Marks
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="dashboard-card" style="text-align: center; padding: 4rem 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+            <h3 style="margin: 0 0 0.5rem; color: var(--navy-800);">No Student Records Found</h3>
+            <p style="color: var(--text-muted); margin: 0 0 1.5rem;">It looks like there are no students currently enrolled in the selected active academic year.</p>
+            <a href="{% url 'core:principal_student_add' %}" class="btn-primary" style="display: inline-block; text-decoration: none; padding: 0.6rem 1.25rem; border-radius: 0.5rem; background: var(--navy-600); color: white; font-weight: 600;">Add the first student</a>
+        </div>
+    {% endif %}
+{% endblock %}

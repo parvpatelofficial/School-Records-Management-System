@@ -1,0 +1,119 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Notification History — {{ student.name }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:student_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:student_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'core:student_notifications' %}" class="nav-link">Notifications</a>
+    <a href="{% url 'core:logout' %}" class="nav-link nav-logout">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Page Header */
+.page-header-wrapper { margin-bottom: 2.5rem; }
+.back-link-modern { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; background: white; border: 1.5px solid var(--border-navy); border-radius: 0.5rem; text-decoration: none; color: var(--navy-700); font-weight: 700; margin-bottom: 1.5rem; transition: all 0.2s; font-size: 0.9rem; }
+.back-link-modern:hover { background: var(--navy-50); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transform: translateY(-1px); }
+
+/* Notifications Feed */
+.notification-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 900px;
+}
+
+.notification-card {
+    background: white;
+    border-radius: 1.25rem;
+    border: 1.5px solid var(--border-navy);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    padding: 2rem;
+    position: relative;
+    transition: transform 0.2s;
+}
+.notification-card:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); border-color: var(--navy-300); }
+
+/* Dynamic left borders based on sender */
+.notification-card.principal-broadcast { border-left: 5px solid #8b5cf6; } /* Purple for Principal */
+.notification-card.teacher-broadcast { border-left: 5px solid #2563eb; } /* Blue for Teacher */
+
+.notif-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem; }
+.notif-title { font-size: 1.25rem; font-weight: 850; color: var(--navy-900); margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; }
+.notif-meta { display: flex; align-items: center; gap: 1rem; font-size: 0.8rem; font-weight: 700; }
+
+.notif-time { color: var(--text-muted); }
+.notif-sender-pill { background: #f1f5f9; color: #475569; padding: 0.35rem 0.85rem; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid #cbd5e1; }
+.notif-target-pill { background: #e0e7ff; color: #3730a3; padding: 0.35rem 0.85rem; border-radius: 50px; border: 1px solid #c7d2fe; }
+
+.notif-body {
+    background: #f8fafc;
+    border-radius: 0.85rem;
+    padding: 1.5rem;
+    color: var(--navy-800);
+    font-size: 1rem;
+    line-height: 1.6;
+    border: 1px solid #e2e8f0;
+}
+
+.empty-state { text-align: center; padding: 5rem 2rem; background: #f8fafc; border-radius: 1.25rem; border: 2px dashed #cbd5e1; max-width: 900px; }
+</style>
+
+<div class="page-header-wrapper">
+    <a href="{% url 'core:student_dashboard' %}" class="back-link-modern">
+        ← Return to Main Portal
+    </a>
+    <h1 class="page-headline" style="margin: 0; font-size: 2.25rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em;">📬 Broadcast Registry</h1>
+    <p class="page-subline" style="margin-top: 0.75rem; color: var(--text-muted); font-size: 1.05rem; font-weight: 500;">Historical archive of announcements dispatched by your faculty and principal.</p>
+</div>
+
+<div class="notification-feed">
+    {% if notifications %}
+        {% for note in notifications %}
+            <div class="notification-card {% if note.sender_principal %}principal-broadcast{% else %}teacher-broadcast{% endif %}">
+                
+                <div class="notif-header">
+                    <div>
+                        <h2 class="notif-title">
+                            {% if note.sender_principal %}👑{% else %}🧑‍🏫{% endif %}
+                            {{ note.title }}
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="notif-meta" style="margin-bottom: 1.25rem;">
+                    <div class="notif-time">{{ note.created_at|date:"l, j M Y \a\t g:i A" }}</div>
+                    <div class="notif-sender-pill">
+                        From: 
+                        {% if note.sender_principal %}
+                            Principal
+                        {% elif note.sender_teacher %}
+                            {{ note.sender_teacher.full_name|default:note.sender_teacher.user.username }}
+                        {% else %}
+                            System
+                        {% endif %}
+                    </div>
+                    {% if note.student_class %}
+                        <div class="notif-target-pill">Target: Class {{ note.student_class.name }}</div>
+                    {% else %}
+                        <div class="notif-target-pill" style="background:#dcfce7; color:#166534; border-color:#86efac;">Target: Global Broadcast</div>
+                    {% endif %}
+                </div>
+
+                <div class="notif-body">
+                    {{ note.message|linebreaks }}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <div style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.5;">📭</div>
+            <h3 style="margin: 0 0 0.5rem; color: var(--navy-900); font-weight: 800; font-size: 1.5rem;">Archive is Empty</h3>
+            <p style="margin: 0; color: var(--navy-600); font-size: 1.1rem;">There are currently no broadcasts recorded for you.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

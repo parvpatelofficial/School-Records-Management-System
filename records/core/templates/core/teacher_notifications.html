@@ -1,0 +1,135 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}School Announcements — Registry{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_dashboard' %}" class="nav-link">Dashboard</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .notif-registry-card {
+        max-width: 850px;
+        margin: 0;
+    }
+
+    .notif-item {
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 1rem;
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.25s;
+        box-shadow: var(--shadow-sm);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .notif-item:hover {
+        transform: translateY(-3px);
+        border-color: var(--navy-400);
+        box-shadow: var(--shadow-md);
+    }
+
+    .notif-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 6px;
+        background: var(--grad-navy);
+    }
+
+    .notif-badge-principal {
+        background: var(--navy-50);
+        color: var(--navy-800);
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border: 1px solid var(--border-navy);
+    }
+
+    .notif-timestamp {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .notif-body {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--navy-50);
+        color: var(--navy-800);
+        line-height: 1.6;
+        font-size: 1rem;
+        white-space: pre-wrap;
+    }
+</style>
+
+<div class="notif-registry-card">
+    <!-- Header & Nav -->
+    <div style="margin-bottom: 2.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <a href="{% url 'core:teacher_dashboard' %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+                    ← Back to Dashboard
+                </a>
+                <h1 style="font-size: 1.75rem; font-weight: 850; color: var(--navy-900); margin: 0; letter-spacing: -0.02em;">
+                    School Announcements
+                </h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500; margin-top: 0.3rem;">
+                    Official circulars and direct updates from the Principal's administration.
+                </p>
+            </div>
+            
+            <div style="background: white; border: 1.5px solid var(--border-navy); padding: 0.85rem 1.75rem; border-radius: 0.85rem; box-shadow: var(--shadow-sm); text-align: center;">
+                <div style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.15rem;">Volume</div>
+                <div style="font-size: 1.35rem; font-weight: 900; color: var(--navy-900); line-height: 1;">{{ notifications|length }} <small style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted);">NOTICES</small></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Feed -->
+    {% if notifications %}
+        {% for note in notifications %}
+        <div class="notif-item">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <h3 style="margin: 0; font-size: 1.2rem; font-weight: 850; color: var(--navy-900); letter-spacing: -0.01em;">
+                    {{ note.title }}
+                </h3>
+                <div class="notif-timestamp">
+                    <span>🗓️</span> {{ note.created_at|date:"M d, Y • h:i A" }}
+                </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem;">
+                <span class="notif-badge-principal">Official Circular</span>
+                <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">From the Principal's Office</span>
+            </div>
+
+            <div class="notif-body">
+                {{ note.message }}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <!-- Modern Empty State -->
+        <div style="padding: 5rem 2rem; background: white; border: 2.5px dashed var(--border-navy); border-radius: 1.5rem; text-align: center;">
+            <div style="font-size: 3.5rem; margin-bottom: 1.5rem; opacity: 0.4;">🔔</div>
+            <h3 style="font-size: 1.5rem; font-weight: 850; color: var(--navy-900); margin: 0;">Inbox Clear</h3>
+            <p style="color: var(--text-muted); margin-top: 0.5rem; max-width: 400px; margin-inline: auto;">There are no new official announcements from the Principal at this time.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

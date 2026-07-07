@@ -1,0 +1,187 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Attendance History — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_notifications' %}" class="nav-link">Notifications</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .history-registry-container {
+        max-width: 950px;
+        margin: 0;
+    }
+
+    .filter-shelf {
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 0.85rem;
+        padding: 1.25rem 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 2rem;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .filter-label {
+        font-size: 0.7rem;
+        font-weight: 850;
+        color: var(--navy-700);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .filter-input {
+        padding: 0.5rem 1rem;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 0.5rem;
+        background: var(--navy-50);
+        color: var(--navy-900);
+        font-weight: 700;
+        font-size: 0.85rem;
+        transition: all 0.2s;
+    }
+
+    .filter-input:focus {
+        border-color: var(--navy-600);
+        background: white;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.08);
+    }
+
+    .status-badge-compact {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-locked { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .status-open { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .action-link-btn {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--navy-600);
+        text-decoration: none;
+        padding: 0.4rem 0.85rem;
+        border-radius: 6px;
+        background: var(--navy-50);
+        border: 1px solid var(--border-navy);
+        transition: all 0.2s;
+        text-transform: uppercase;
+    }
+
+    .action-link-btn:hover {
+        background: var(--grad-navy);
+        color: white;
+        border-color: var(--navy-700);
+    }
+</style>
+
+<div class="history-registry-container">
+    <!-- Header -->
+    <div style="margin-bottom: 2.5rem;">
+        <a href="{% url 'core:teacher_dashboard' %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+            ← Back to Dashboard
+        </a>
+        <h1 style="font-size: 1.75rem; font-weight: 850; color: var(--navy-900); margin: 0; letter-spacing: -0.02em;">
+            Attendance Registry
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500; margin-top: 0.3rem;">
+            Review historical presence records and session audit logs.
+        </p>
+    </div>
+
+    <!-- Filter Bar -->
+    <form method="get" class="filter-shelf">
+        <div class="filter-group">
+            <label class="filter-label" for="class">Class Bracket</label>
+            <select name="class" id="class" class="filter-input" onchange="this.form.submit()">
+                <option value="">All Classes</option>
+                {% for c in classes %}
+                    <option value="{{ c.id }}" {% if selected_class_id == c.id|stringformat:"d" %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label class="filter-label" for="date">Specific Date</label>
+            <input type="date" name="date" id="date" class="filter-input" value="{{ selected_date|default:'' }}">
+        </div>
+
+        <div style="margin-left: auto;">
+            <button type="submit" class="btn-xs" style="padding: 0.6rem 1.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">
+                🔍 Apply Filters
+            </button>
+        </div>
+    </form>
+
+    <!-- Data Table -->
+    <div style="background: white; border: 1.5px solid var(--border-navy); border-radius: 1rem; overflow: hidden; box-shadow: var(--shadow-sm);">
+        {% if sessions %}
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--navy-50); border-bottom: 1.5px solid var(--border-navy);">
+                        <th style="padding: 1rem 1.75rem; text-align: left; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Session Date</th>
+                        <th style="padding: 1rem 1.75rem; text-align: left; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Applicable Class</th>
+                        <th style="padding: 1rem 1.75rem; text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Record Status</th>
+                        <th style="padding: 1rem 1.75rem; text-align: right; font-size: 0.7rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Control</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sessions %}
+                    <tr style="border-bottom: 1px solid var(--border-navy); transition: background 0.15s;" onmouseover="this.style.background='var(--navy-50)'" onmouseout="this.style.background='white'">
+                        <td style="padding: 1.15rem 1.75rem; font-weight: 800; color: var(--navy-900);">
+                            {{ s.date|date:"l, M d, Y" }}
+                        </td>
+                        <td style="padding: 1.15rem 1.75rem;">
+                            <div style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--navy-100); color: var(--navy-800); padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; font-weight: 800;">
+                                📚 {{ s.student_class.name }}
+                            </div>
+                        </td>
+                        <td style="padding: 1.15rem 1.75rem; text-align: center;">
+                            {% if s.locked %}
+                                <span class="status-badge-compact status-locked">🔒 Committed</span>
+                            {% else %}
+                                <span class="status-badge-compact status-open">✏️ Open for Edit</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.15rem 1.75rem; text-align: right;">
+                            <a href="{% url 'core:teacher_attendance_mark' s.student_class.id s.date %}" class="action-link-btn">
+                                {% if s.locked %}Review Record{% else %}Modify Entry{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <!-- Empty State -->
+            <div style="padding: 5rem 2rem; text-align: center;">
+                <div style="font-size: 3.5rem; margin-bottom: 1.5rem; opacity: 0.4;">📅</div>
+                <h3 style="font-size: 1.35rem; font-weight: 850; color: var(--navy-900); margin: 0;">Registry Clear</h3>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">No attendance sessions match the selected filters.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

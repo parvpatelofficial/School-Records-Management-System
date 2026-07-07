@@ -1,0 +1,383 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }} — School Records{% endblock %}
+{% block nav_dashboard_url %}{% url 'core:principal_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:principal_dashboard' %}" class="nav-link">Dashboard</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --blue: #2563eb;
+    --blue-dark: #1e3a8a;
+    --white: #ffffff;
+    --gray: #6b7280;
+    --light: #f3f4f6;
+}
+
+/* Layout */
+.page-wrapper {
+    max-width: 1100px;
+    margin: auto;
+    padding: 2rem 1rem;
+}
+
+/* Header */
+.page-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+}
+
+.page-subtitle {
+    color: var(--gray);
+}
+
+/* Back button */
+.back-link {
+    display: inline-flex;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: white;
+    border: 1px solid #ddd;
+    transition: .3s;
+}
+.back-link:hover {
+    transform: translateX(-5px);
+    background: #eff6ff;
+}
+
+/* Card */
+.form-card {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+/* Header */
+.card-header {
+    background: linear-gradient(135deg,var(--blue),var(--blue-dark));
+    color: white;
+    padding: 2rem;
+    display: flex;
+    gap: 1rem;
+}
+
+.header-icon {
+    background: rgba(255,255,255,0.2);
+    padding: 12px;
+    border-radius: 12px;
+}
+
+/* Body */
+.card-body {
+    padding: 2rem;
+}
+
+/* Sections */
+.section-header {
+    margin-bottom: 1rem;
+}
+
+.section-header h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+/* Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 1rem;
+}
+
+/* Inputs */
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    transition: .3s;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
+}
+
+/* Radio */
+.radio-group {
+    display: flex;
+    gap: 10px;
+}
+
+.radio-card {
+    flex: 1;
+    cursor: pointer;
+}
+
+.radio-card input {
+    display: none;
+}
+
+.radio-content {
+    padding: 10px;
+    text-align: center;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+}
+
+.radio-card input:checked + .radio-content {
+    border-color: var(--blue);
+    background: #eff6ff;
+}
+
+/* Button */
+.btn-primary {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg,var(--blue),var(--blue-dark));
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+}
+
+/* Mobile */
+@media(max-width:768px){
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+<div class="page-wrapper">
+
+    <a href="{% url 'core:principal_student_list' %}" class="back-link">
+        ← Back to Students
+    </a>
+
+    <h1 class="page-title">{{ title }}</h1>
+    <p class="page-subtitle">
+        {% if student %}Update student info{% else %}Register new student{% endif %}
+    </p>
+
+    <div class="form-card">
+
+        <!-- Header -->
+        <div class="card-header">
+            <div class="header-icon">👤</div>
+            <div>
+                <h2>{% if student %}Update{% else %}New Student{% endif %}</h2>
+                <p>Manage student details</p>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body">
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% if not student %}
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3>Class</h3>
+                    </div>
+                    <select name="student_class" id="student_class_select" required>
+                        <option value="" data-name="">Select Class</option>
+                        {% for c in classes %}
+                        <option value="{{ c.id }}" data-name="{{ c.name }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% else %}
+                <div class="form-section" style="display: none;">
+                    <!-- Keep class name in a hidden element to apply JS logic if updating -->
+                    <input type="hidden" id="student_class_select" data-name="{{ student.student_class.name }}" value="{{ student.student_class.id }}">
+                </div>
+                {% endif %}
+
+                <!-- Basic -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3>Basic Info</h3>
+                    </div>
+
+                    <div class="form-grid">
+                        <div>
+                            <label>Name</label>
+                            {{ form.name }}
+                        </div>
+
+                        <div>
+                            <label>Roll</label>
+                            {{ form.roll_number }}
+                        </div>
+
+                        <div>
+                            <label>DOB</label>
+                            {{ form.date_of_birth }}
+                        </div>
+
+                        <div>
+                            <label>Gender</label>
+                            <div class="radio-group">
+                                <label class="radio-card">
+                                    <input type="radio" name="gender" value="BOY" {% if form.gender.value == 'BOY' %}checked{% endif %}>
+                                    <div class="radio-content">Boy</div>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="gender" value="GIRL" {% if form.gender.value == 'GIRL' %}checked{% endif %}>
+                                    <div class="radio-content">Girl</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Academic -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3>Academic</h3>
+                    </div>
+
+                    <div class="form-grid">
+                        <div>
+                            <label>Stream</label>
+                            <select name="stream" id="stream_select">
+                                <option value="" {% if not form.stream.value %}selected{% endif %}>None (Class 1-10)</option>
+                                <option value="SCIENCE" {% if form.stream.value == 'SCIENCE' %}selected{% endif %}>Science</option>
+                                <option value="COMMERCE" {% if form.stream.value == 'COMMERCE' %}selected{% endif %}>Commerce</option>
+                                <option value="ARTS" {% if form.stream.value == 'ARTS' %}selected{% endif %}>Arts</option>
+                            </select>
+                            <small id="stream_help" style="color: var(--gray); font-size: 0.8rem; display: block; margin-top: 5px;">Streams are only available for Class 11 & 12.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3>Contact</h3>
+                    </div>
+
+                    <div class="form-grid">
+                        <div>
+                            <label>Parent</label>
+                            {{ form.parent_name }}
+                        </div>
+
+                        <div>
+                            <label>Phone</label>
+                            {{ form.phone }}
+                        </div>
+
+                        <div style="grid-column:1/-1;">
+                            <label>Address</label>
+                            {{ form.address }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Photo Upload -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <h3>📷 Student Photo {% if not student %}<span style="color:#ef4444;font-size:0.8rem;">*Required</span>{% endif %}</h3>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+                        <div id="photo-preview-wrap" style="width:100px;height:120px;border:2px dashed #ddd;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f9fafb;flex-shrink:0;">
+                            {% if student and student.photo %}
+                                <img id="photo-preview" src="{{ student.photo.url }}" alt="Current photo" style="width:100%;height:100%;object-fit:cover;">
+                                <span id="photo-placeholder" style="display:none;font-size:2rem;">📷</span>
+                            {% else %}
+                                <span id="photo-placeholder" style="font-size:2rem;">📷</span>
+                                <img id="photo-preview" src="" alt="Preview" style="display:none;width:100%;height:100%;object-fit:cover;">
+                            {% endif %}
+                        </div>
+                        <div style="flex:1;">
+                            <label style="display:block;margin-bottom:0.5rem;font-weight:600;color:#374151;">{{ form.photo.label }}</label>
+                            {{ form.photo }}
+                            {% if form.photo.errors %}<p style="color:#ef4444;font-size:0.85rem;margin-top:0.25rem;">{{ form.photo.errors.0 }}</p>{% endif %}
+                            <p style="margin:0.4rem 0 0;font-size:0.8rem;color:#9ca3af;">{% if student %}Leave blank to keep current photo.{% else %}Mandatory. Upload a clear passport-size photo.{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    {% if student %}Update{% else %}Register{% endif %}
+                </button>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var classSelect = document.getElementById("student_class_select");
+    var streamSelect = document.getElementById("stream_select");
+
+    function updateStreamState() {
+        if (!classSelect || !streamSelect) return;
+        
+        var className = "";
+        if (classSelect.tagName.toLowerCase() === "select") {
+            var selectedOption = classSelect.options[classSelect.selectedIndex];
+            className = selectedOption ? (selectedOption.getAttribute("data-name") || "") : "";
+        } else {
+            className = classSelect.getAttribute("data-name") || "";
+        }
+
+        className = className.trim().toLowerCase();
+        
+        // If class is 11 or 12, enable stream selection
+        if (className.startsWith("11") || className.startsWith("12")) {
+            streamSelect.disabled = false;
+        } else {
+            // For class 1-10, disable stream and force to "None"
+            streamSelect.value = "";
+            streamSelect.disabled = true;
+        }
+    }
+
+    if (classSelect) {
+        if (classSelect.tagName.toLowerCase() === "select") {
+            classSelect.addEventListener("change", updateStreamState);
+        }
+        updateStreamState(); // Run on load
+    }
+
+    // Photo live preview
+    var photoInput = document.getElementById('id_photo');
+    if (photoInput) {
+        photoInput.addEventListener('change', function() {
+            var file = this.files[0];
+            var preview = document.getElementById('photo-preview');
+            var placeholder = document.getElementById('photo-placeholder');
+            if (file) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

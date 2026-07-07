@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Records Management System</title>
+    <meta name="description"
+        content="A powerful platform for educational institutions to manage records with efficiency and clarity.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/landing.css' %}?v=2">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{% url 'core:landing' %}" class="brand">
+                <span class="brand-icon">📚</span>
+                <span class="brand-text">EduRecords V 1.3</span>
+            </a>
+            <div class="nav-links" id="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="{% url 'core:principal_register' %}" class="nav-btn-outline">Register School</a>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="message-container" style="max-width: 1100px; margin: 1rem auto; padding: 0 1rem;">
+        {% for message in messages %}
+        <div class="alert" style="margin-bottom: 1rem; padding: 1rem 1.25rem; border-radius: 0.75rem; border: 1px solid rgba(59, 130, 246, 0.25); background: #eff6ff; color: #1d4ed8;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <div class="hero-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+
+        <div class="hero-container">
+            <div class="badge fade-up">✨ New & Improved Platform</div>
+            <h1 class="hero-title fade-up delay-1">
+                School Records System
+            </h1>
+            <p class="hero-subtitle fade-up delay-2">
+                Empower your institution with a clean, intuitive platform. Seamlessly manage attendance, grades, users,
+                and reports without the clutter.
+            </p>
+
+            <div class="login-portals fade-up delay-3">
+                <a href="{% url 'core:principal_login' %}" class="portal-card principal">
+                    <div class="portal-icon" aria-hidden="true">🏫</div>
+                    <h3>Principal Portal</h3>
+                    <p>Administration & Oversight</p>
+                </a>
+
+                <a href="{% url 'core:teacher_login' %}" class="portal-card teacher">
+                    <div class="portal-icon" aria-hidden="true">👨‍🏫</div>
+                    <h3>Teacher Portal</h3>
+                    <p>Class & Marks Management</p>
+                </a>
+
+                <a href="{% url 'core:student_login' %}" class="portal-card student">
+                    <div class="portal-icon" aria-hidden="true">🎓</div>
+                    <h3>Student Portal</h3>
+                    <p>Academic Records & Progress</p>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- FEATURES SECTION -->
+    <section class="features" id="features">
+        <div class="features-header fade-up">
+            <h2>Everything you need, nothing you don't.</h2>
+            <p>A comprehensive toolkit designed for focus and productivity.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature fade-up">
+                <div class="feature-icon icon-blue">📊</div>
+                <h3>Advanced Analytics</h3>
+                <p>Track student performance, get instant insights and make informed decisions with detailed,
+                    print-ready report cards.</p>
+            </div>
+            <div class="feature fade-up delay-1">
+                <div class="feature-icon icon-green">📋</div>
+                <h3>Daily Attendance</h3>
+                <p>Teachers can take attendance in seconds. Administrators get a live overview of school-wide attendance
+                    rates.</p>
+            </div>
+            <div class="feature fade-up delay-2">
+                <div class="feature-icon icon-purple">🔐</div>
+                <h3>Secure Access</h3>
+                <p>Role-based dashboards ensure teachers, students, and principals see exactly what they need — securely
+                    and efficiently.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="cta-section">
+        <div class="cta-container fade-up">
+            <h2>Ready to transform your school?</h2>
+            <p>Join top educational institutions that trust our platform for their daily operations.</p>
+            <a href="{% url 'core:principal_register' %}" class="cta-button">Create School Account Now</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span class="brand-icon">📚</span> EduRecords
+            </div>
+            <p class="footer-text">© 2026 EduRecords Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll animation observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // Stop observing once visible
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-up').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        const navToggle = document.getElementById('nav-toggle');
+        const navLinks = document.getElementById('nav-links');
+
+        if (navToggle && navLinks) {
+            navToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                navLinks.classList.toggle('active');
+                navToggle.innerText = navLinks.classList.contains('active') ? '✕' : '☰';
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!navLinks.contains(e.target) && !navToggle.contains(e.target)) {
+                    navLinks.classList.remove('active');
+                    navToggle.innerText = '☰';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

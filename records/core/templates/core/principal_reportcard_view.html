@@ -1,0 +1,150 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Card — {{ student.name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/landing.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'core/css/dashboard.css' %}">
+    <style>
+        .rc-wrap { max-width: 980px; margin: 0 auto; padding: 1.5rem; }
+        .rc-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.5rem; margin-bottom: 1.5rem; }
+        .rc-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .rc-brand { display: flex; align-items: center; gap: 0.9rem; flex: 1; min-width: 250px; }
+        .rc-logo { width: 64px; height: 64px; border-radius: 999px; object-fit: cover; border: 2px solid var(--blue-200); background: var(--bg-soft); flex-shrink: 0; }
+        .rc-title { margin: 0; font-family: var(--font-display); color: var(--blue-800); font-size: 1.5rem; }
+        .rc-sub { margin: 0.2rem 0 0; color: var(--text-muted); font-size: 0.9rem; }
+        .rc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; text-align: center; }
+        .rc-stat { padding: 0.75rem 1rem; background: linear-gradient(135deg, var(--blue-50) 0%, var(--bg-soft) 100%); border: 1px solid var(--border); border-radius: var(--radius); }
+        .rc-stat-value { font-size: 1.5rem; font-weight: 700; color: var(--blue-700); }
+        .rc-stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; }
+        .rc-meta { margin: 1rem 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+        .rc-meta-item { padding: 0.75rem 1rem; background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); }
+        .rc-meta strong { color: var(--text); }
+        .rc-actions { margin-bottom: 1rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table thead { background: var(--bg-soft); }
+        .data-table th { padding: 0.75rem; text-align: left; font-weight: 600; color: var(--blue-700); border-bottom: 2px solid var(--border); }
+        .data-table td { padding: 0.75rem; border-bottom: 1px solid var(--border); }
+        .data-table tbody tr:hover { background: var(--bg-soft); }
+        @media (max-width: 640px) { .rc-meta { grid-template-columns: 1fr; } .rc-stats { grid-template-columns: 1fr; } .rc-header { flex-direction: column; } }
+        @media print { .rc-actions { display: none; } body::before, body::after { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="rc-wrap">
+        <div class="rc-actions">
+            <a class="btn-link btn-link-secondary" href="{% url 'core:principal_reportcard_select_student' student_class.id %}">← Back</a>
+            <a class="btn-link" href="#" onclick="window.print(); return false;">Print Report Card</a>
+        </div>
+
+        <div class="rc-card">
+            <div class="rc-header">
+                <div class="rc-brand">
+                    {% if principal.school_logo %}
+                        <img class="rc-logo" src="{{ principal.school_logo.url }}" alt="School logo">
+                    {% else %}
+                        <div class="rc-logo" style="background: linear-gradient(135deg, #3b82f6, #2563eb);" aria-hidden="true"></div>
+                    {% endif %}
+                    <div>
+                        <h1 class="rc-title">{{ principal.school_name|default:"School Name" }}</h1>
+                        <p class="rc-sub">Report Card</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rc-stats">
+                <div class="rc-stat">
+                    <div class="rc-stat-value">{{ overall_percentage|floatformat:1 }}%</div>
+                    <div class="rc-stat-label">Overall Average</div>
+                </div>
+                <div class="rc-stat">
+                    <div class="rc-stat-value">{{ attendance_percentage|floatformat:0 }}%</div>
+                    <div class="rc-stat-label">Attendance</div>
+                </div>
+                <div class="rc-stat">
+                    <div class="rc-stat-value">{{ present_count }}/{{ total_sessions }}</div>
+                    <div class="rc-stat-label">Present/Total</div>
+                </div>
+            </div>
+
+            <h2 style="margin: 1.5rem 0 1rem; color: var(--blue-800); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;">Student Information</h2>
+            <div class="rc-meta">
+                <div class="rc-meta-item"><strong>Name:</strong> {{ student.name }}</div>
+                <div class="rc-meta-item"><strong>Roll Number:</strong> {{ student.roll_number|default:"—" }}</div>
+                <div class="rc-meta-item"><strong>Class:</strong> {{ student_class.name }}</div>
+                <div class="rc-meta-item"><strong>Gender:</strong> {{ student.get_gender_display|default:"—" }}</div>
+                {% if student.stream %}
+                    <div class="rc-meta-item"><strong>Stream:</strong> {{ student.get_stream_display }}</div>
+                {% endif %}
+                {% if student.date_of_birth %}
+                    <div class="rc-meta-item"><strong>Date of Birth:</strong> {{ student.date_of_birth|date:"d M Y" }}</div>
+                {% endif %}
+                {% if student.admission_year %}
+                    <div class="rc-meta-item"><strong>Admission Year:</strong> {{ student.admission_year }}</div>
+                {% endif %}
+            </div>
+
+            <h2 style="margin: 1.5rem 0 1rem; color: var(--blue-800); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;">Subject-wise Marks</h2>
+            <div style="overflow-x: auto;">
+                <div class="table-wrapper"><table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            {% for code, label in exam_types %}
+                                <th style="text-align: center;">{{ label }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td><strong>{{ row.subject }}</strong></td>
+                                {% for v in row.values %}
+                                    <td style="text-align: center;">
+                                        {% if v != None %}
+                                            <span style="background: {% if v >= 80 %}#d1fae5{% elif v >= 60 %}#fef3c7{% else %}#fee2e2{% endif %}; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 600;">{{ v }}</span>
+                                        {% else %}
+                                            <span style="color: var(--text-muted);">—</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+
+            <h2 style="margin: 1.5rem 0 1rem; color: var(--blue-800); border-bottom: 2px solid var(--border); padding-bottom: 0.5rem;">Exam Averages</h2>
+            <div style="overflow-x: auto;">
+                <div class="table-wrapper"><table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Exam</th>
+                            <th style="text-align: center;">Average Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in exam_avg_rows %}
+                            <tr>
+                                <td><strong>{{ r.label }}</strong></td>
+                                <td style="text-align: center;">
+                                    {% if r.avg != None %}
+                                        <span style="background: {% if r.avg >= 80 %}#d1fae5{% elif r.avg >= 60 %}#fef3c7{% else %}#fee2e2{% endif %}; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 600;">{{ r.avg|floatformat:2 }}%</span>
+                                    {% else %}
+                                        <span style="color: var(--text-muted);">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,317 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}New Admission — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    /* Premium Form Styling matching Principal Side but adapted for Teacher layout */
+    :root {
+        --grad-navy: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    }
+
+    .admission-wrapper {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 1rem 0;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        border: 1px solid var(--border);
+    }
+
+    .form-header {
+        background: #1e3a8a !important; /* Solid Fallback */
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+        color: white !important;
+        padding: 2.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .header-icon {
+        font-size: 2.5rem;
+        background: rgba(255, 255, 255, 0.15);
+        padding: 1rem;
+        border-radius: var(--radius);
+        line-height: 1;
+    }
+
+    .header-text h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .header-text p {
+        margin: 0.25rem 0 0;
+        opacity: 0.85;
+        font-size: 0.95rem;
+    }
+
+    .form-body {
+        padding: 2.5rem;
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--navy-600);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        color: var(--navy-800);
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* Override default styles for a more premium look */
+    .form-body input, 
+    .form-body select, 
+    .form-body textarea {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border: 1.5px solid var(--border-navy);
+        border-radius: var(--radius);
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-body input:focus, 
+    .form-body select:focus {
+        border-color: var(--navy-500);
+        box-shadow: 0 0 0 4px rgba(30, 77, 140, 0.1);
+        outline: none;
+    }
+
+    .btn-submit-premium {
+        background: #1e3a8a !important; /* Solid Fallback */
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+        color: white !important;
+        border: none !important;
+        padding: 1.1rem 2rem;
+        border-radius: 8px !important;
+        font-weight: 700;
+        font-size: 1.05rem;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .btn-submit-premium:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        filter: brightness(1.1);
+    }
+
+    @media (max-width: 640px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        .form-body {
+            padding: 1.5rem;
+        }
+    }
+</style>
+
+<div class="admission-wrapper">
+    <a href="{% url 'core:teacher_dashboard' %}" class="back-link">← Back to Dashboard</a>
+    
+    <div class="form-card">
+        <!-- Header -->
+        <div class="form-header">
+            <div class="header-icon">✨</div>
+            <div class="header-text">
+                <h2>New Admission</h2>
+                <p>Register a new student entry to the database</p>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="form-body">
+            <form method="post" id="teacher-student-form" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="message message-error" style="margin-bottom: 2rem;">
+                        {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Class Selection -->
+                <div class="form-section">
+                    <div class="section-title"><span>📚</span> Academic Placement</div>
+                    <div class="form-group full-width">
+                        <label for="class_id">Select Class</label>
+                        <select name="class_id" id="class_id" required>
+                            <option value="">-- Choose a class --</option>
+                            {% for class in classes %}
+                                <option value="{{ class.id }}">{{ class.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Personal Info -->
+                <div class="form-section">
+                    <div class="section-title"><span>👤</span> Personal Details</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="id_name">Full Name</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<span class="field-error">{{ form.name.errors.0 }}</span>{% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_roll_number">Roll Number</label>
+                            {{ form.roll_number }}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_gender">Gender</label>
+                            {{ form.gender }}
+                        </div>
+                        <div class="form-group">
+                            <label for="id_date_of_birth">Date of Birth</label>
+                            {{ form.date_of_birth }}
+                        </div>
+
+                        <div class="form-group full-width" id="stream-group" style="display:none;">
+                            <label>Stream (Required for Class 11/12)</label>
+                            <div class="radio-row">
+                                {{ form.stream }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Family & Contact -->
+                <div class="form-section">
+                    <div class="section-title"><span>🏠</span> Family & Contact</div>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="id_parent_name">Parent / Guardian Name</label>
+                            {{ form.parent_name }}
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="id_phone">Phone Number</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="id_address">Residential Address</label>
+                            {{ form.address }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title"><span>📷</span> Student Photograph <span style="color:#ef4444;font-size:0.75rem;font-weight:600;margin-left:0.5rem;">*Required for new admission</span></div>
+                    <div class="form-grid">
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label for="id_photo">Upload Passport Photo</label>
+                            <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+                                <div id="photo-preview-wrap" style="width:100px;height:120px;border:2px dashed #94a3b8;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f8fafc;flex-shrink:0;">
+                                    <span id="photo-placeholder" style="font-size:2.5rem;">🧑</span>
+                                    <img id="photo-preview" src="" alt="Preview" style="display:none;width:100%;height:100%;object-fit:cover;">
+                                </div>
+                                <div style="flex:1;">
+                                    {{ form.photo }}
+                                    {% if form.photo.errors %}<span class="field-error">{{ form.photo.errors.0 }}</span>{% endif %}
+                                    <p style="margin:0.4rem 0 0;font-size:0.82rem;color:#64748b;">Clear passport-size photo (JPG/PNG). This is mandatory for admission.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit-premium">
+                    Complete Admission →
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const classSelect = document.getElementById('class_id');
+        const streamGroup = document.getElementById('stream-group');
+        
+        function updateStreamVisibility() {
+            const selectedText = classSelect.options[classSelect.selectedIndex].text.toLowerCase();
+            const isSeniorClass = selectedText.startsWith('11') || selectedText.startsWith('12');
+            streamGroup.style.display = isSeniorClass ? 'block' : 'none';
+            
+            if (!isSeniorClass) {
+                document.querySelectorAll('input[name="stream"]').forEach(radio => radio.checked = false);
+            }
+        }
+        
+        classSelect.addEventListener('change', updateStreamVisibility);
+        updateStreamVisibility();
+
+        // Photo live preview
+        const photoInput = document.getElementById('id_photo');
+        if (photoInput) {
+            photoInput.addEventListener('change', function() {
+                const file = this.files[0];
+                const preview = document.getElementById('photo-preview');
+                const placeholder = document.getElementById('photo-placeholder');
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                        placeholder.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.style.display = 'none';
+                    placeholder.style.display = 'block';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
+

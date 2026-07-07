@@ -1,0 +1,182 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Enter Marks: {{ student.name }} — {{ exam_type_label }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_notifications' %}" class="nav-link">Notifications</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .marks-entry-card {
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        max-width: 850px;
+        margin: 0;
+    }
+
+    .marks-student-header {
+        background: var(--bg-soft);
+        border-bottom: 1px solid var(--border-navy);
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .marks-subject-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 2rem;
+        border-bottom: 1px solid var(--border-navy);
+        transition: all 0.2s;
+    }
+
+    .marks-subject-row:hover {
+        background: var(--navy-50);
+    }
+
+    .marks-input-wrapper {
+        position: relative;
+        width: 140px;
+    }
+
+    .marks-input-field {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--border-navy);
+        border-radius: 0.75rem;
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: var(--navy-900);
+        text-align: right;
+        transition: all 0.2s;
+    }
+
+    .marks-input-field:focus {
+        border-color: var(--navy-600);
+        background: #f0f7ff;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+    }
+
+    .marks-max-score {
+        position: absolute;
+        bottom: -1rem;
+        right: 0.25rem;
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .marks-commit-footer {
+        padding: 2rem;
+        background: white;
+        border-top: 2px solid var(--border-navy);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+</style>
+
+<!-- Header & Nav -->
+<div style="margin-bottom: 2rem;">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'core:teacher_marks_select_student' student_class.id exam_type %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+            ← Back to Student List
+        </a>
+        <h1 style="font-size: 1.75rem; font-weight: 850; color: var(--navy-900); margin: 0; letter-spacing: -0.02em;">
+            Record Subject Marks
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500; margin-top: 0.35rem;">
+            Academic Cycle: <strong style="color: var(--navy-700);">{{ exam_type_label }}</strong> 
+            • Class: <strong style="color: var(--navy-700);">{{ student_class.name }}</strong>
+        </p>
+    </div>
+
+    <!-- Marks Entry Form Wrapper -->
+    <div class="marks-entry-card">
+        <!-- Student Identity Box -->
+        <div class="marks-student-header">
+            <div style="width: 50px; height: 50px; background: white; border: 1.5px solid var(--border-navy); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; box-shadow: var(--shadow-sm);">
+                {% if student.gender == 'BOY' %}👦{% else %}👧{% endif %}
+            </div>
+            <div>
+                <h2 style="margin: 0; font-size: 1.35rem; font-weight: 850; color: var(--navy-900); letter-spacing: -0.01em;">
+                    {{ student.name }}
+                </h2>
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.15rem;">
+                    <div style="background: var(--navy-100); color: var(--navy-800); padding: 0.15rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 800;">
+                        ROLL #{{ student.roll_number|default:"—" }}
+                    </div>
+                    {% if student.stream %}
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted);">• {{ student.stream }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="margin-left: auto;">
+                <span style="background: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; padding: 0.35rem 0.85rem; border-radius: 50px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">
+                    PENDING ENTRY
+                </span>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="background: white;">
+                {% for subj in subjects %}
+                <div class="marks-subject-row">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 38px; height: 38px; background: var(--navy-50); border: 1px solid var(--border-navy); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                            📚
+                        </div>
+                        <div>
+                            <div style="font-weight: 800; color: var(--navy-900); font-size: 1rem;">{{ subj.name }}</div>
+                            <div style="font-size: 0.7rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Core Subject</div>
+                        </div>
+                    </div>
+                    <div class="marks-input-wrapper">
+                        <input 
+                            type="number" 
+                            step="0.01" 
+                            min="0" 
+                            max="100" 
+                            name="mark_{{ subj.id }}" 
+                            class="marks-input-field"
+                            placeholder="0.0"
+                            required
+                        >
+                        <span class="marks-max-score">/ 100.0</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Warning & Commit Footer -->
+            <div class="marks-commit-footer">
+                <div style="flex: 1; min-width: 280px; background: #fffbe9; border: 1px solid #fef3c7; padding: 1rem; border-radius: 0.75rem; display: flex; gap: 0.85rem; align-items: flex-start;">
+                    <div style="font-size: 1.25rem;">⚠️</div>
+                    <p style="margin: 0; font-size: 0.8rem; color: #92400e; font-weight: 600; line-height: 1.4;">
+                        Commitment Finality: Once submitted, these marks are locked for the Principal's review. Contact the Principal if any corrections are required after submission.
+                    </p>
+                </div>
+                <button type="submit" class="btn btn-submit" style="min-width: 220px; font-weight: 850; padding: 0.85rem 2rem;">
+                    Commit Records →
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

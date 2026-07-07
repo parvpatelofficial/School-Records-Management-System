@@ -1,0 +1,105 @@
+{% load core_tags %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #333; line-height: 1.6; }
+        .header { text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 20px; margin-bottom: 30px; }
+        .school-name { font-size: 28px; font-weight: bold; color: #1e3a8a; text-transform: uppercase; margin: 0; }
+        .school-info { font-size: 14px; color: #64748b; margin-top: 5px; }
+        .report-title { font-size: 20px; font-weight: bold; margin-top: 20px; color: #1e293b; }
+        
+        .student-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin-bottom: 30px; }
+        .student-grid { display: block; }
+        .info-row { margin-bottom: 8px; font-size: 14px; }
+        .label { font-weight: bold; color: #475569; width: 120px; display: inline-block; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th { background: #1e3a8a; color: white; padding: 12px; text-align: left; font-size: 13px; text-transform: uppercase; border: 1px solid #1e3a8a; }
+        td { padding: 10px 12px; border: 1px solid #e2e8f0; font-size: 14px; }
+        .bg-gray { background: #f1f5f9; }
+        .font-bold { font-weight: bold; }
+        
+        .summary-box { float: right; width: 250px; border: 2px solid #1e3a8a; border-radius: 8px; padding: 15px; text-align: center; }
+        .overall-label { font-size: 14px; color: #64748b; margin-bottom: 5px; }
+        .overall-val { font-size: 24px; font-weight: bold; color: #1e3a8a; }
+        
+        .footer { margin-top: 100px; border-top: 1px solid #e2e8f0; padding-top: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .sig-box { text-align: center; width: 200px; }
+        .sig-line { border-top: 1px solid #333; margin-top: 40px; padding-top: 5px; font-size: 12px; font-weight: bold; }
+        
+        .stamp { font-size: 10px; color: #94a3b8; text-align: center; margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="school-name">{{ principal.school_name|default:"School Portal" }}</h1>
+        <div class="school-info">Academic Session: {{ year.name }}</div>
+        <div class="report-title">ANNUAL PROGRESS REPORT</div>
+    </div>
+
+    <div class="student-box">
+        <div class="info-row"><span class="label">Student Name:</span> <span class="font-bold">{{ student.name }}</span></div>
+        <div class="info-row"><span class="label">Roll Number:</span> {{ student.roll_number|default:"—" }}</div>
+        <div class="info-row"><span class="label">Class:</span> {{ student.student_class.name }}</div>
+        {% if student.stream %}<div class="info-row"><span class="label">Stream:</span> {{ student.stream }}</div>{% endif %}
+        <div class="info-row"><span class="label">Gender:</span> {{ student.get_gender_display|default:"—" }}</div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th>
+                {% for code, label in exam_types %}
+                    <th>{{ label }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for sname in subject_names %}
+            <tr>
+                <td class="font-bold">{{ sname }}</td>
+                {% for et, _ in exam_types %}
+                <td>
+                    {% with mark=marks_map|dict_key:sname|dict_key_nested:et %}
+                        {{ mark|default:"—" }}
+                    {% endwith %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+            <tr class="bg-gray font-bold">
+                <td>AVERAGE SCORE</td>
+                {% for et, _ in exam_types %}
+                <td>
+                    {% with avg=exam_avgs|dict_key:et %}
+                        {% if avg %}{{ avg|floatformat:2 }}{% else %}—{% endif %}
+                    {% endwith %}
+                </td>
+                {% endfor %}
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="summary-box">
+        <div class="overall-label">OVERALL PERCENTAGE</div>
+        <div class="overall-val">{% if overall_avg %}{{ overall_avg|floatformat:2 }}%{% else %}N/A{% endif %}</div>
+    </div>
+
+    <div style="clear: both;"></div>
+
+    <div class="footer">
+        <div class="sig-box">
+            <div class="sig-line">Class Teacher Signature</div>
+        </div>
+        <div class="sig-box">
+            <div class="sig-line">Principal Signature</div>
+        </div>
+    </div>
+
+    <div class="stamp">
+        Generated on {{ generated_at|date:"F d, Y H:i" }} • School Management System
+    </div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Upload Homework — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_dashboard' %}" class="nav-link">Dashboard</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Header */
+.page-header-wrapper { margin-bottom: 2.5rem; }
+.back-link-modern { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1.25rem; background: white; border: 1.5px solid var(--border-navy); border-radius: 0.5rem; text-decoration: none; color: var(--navy-700); font-weight: 700; margin-bottom: 1.5rem; transition: all 0.2s; font-size: 0.9rem; }
+.back-link-modern:hover { background: var(--navy-50); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transform: translateY(-1px); }
+
+/* Master Layout */
+.homework-form-container { max-width: 900px; margin: 0 auto; padding-bottom: 2rem; }
+
+/* Premium Card */
+.form-card { background: white; border-radius: 1.5rem; border: 2px solid var(--border-navy); box-shadow: 0 10px 25px -5px rgba(30, 58, 138, 0.1); padding: 3rem 2.5rem; position: relative; overflow: hidden; }
+.form-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 8px; background: linear-gradient(90deg, #1e3a8a, #3b82f6); }
+
+/* Form Elements */
+.form-row { margin-bottom: 2rem; }
+.form-row-label { display: block; font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: var(--navy-900); margin-bottom: 0.75rem; letter-spacing: -0.01em; }
+
+.form-row input[type="text"],
+.form-row textarea,
+.form-row select { width: 100%; padding: 1.25rem 1.5rem; border: 2px solid var(--border-navy); border-radius: 1rem; font-size: 1.05rem; font-family: var(--font-sans); transition: all 0.2s ease; background: #f8fafc; font-weight: 500; color: var(--navy-900); box-sizing: border-box; }
+
+.form-row input:focus,
+.form-row textarea:focus,
+.form-row select:focus { outline: none; border-color: #3b82f6; background: white; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); transform: translateY(-1px); }
+
+/* File Drop Zone */
+.file-upload-box { border: 2.5px dashed var(--navy-300); background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%); border-radius: 1.25rem; padding: 3rem 2rem; text-align: center; transition: all 0.2s ease; cursor: pointer; position: relative; overflow: hidden; }
+.file-upload-box:hover { border-color: #3b82f6; background: #eff6ff; }
+.file-upload-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.8; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05)); }
+.file-upload-text { color: var(--navy-700); font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.file-upload-subtext { color: var(--text-muted); font-size: 0.9rem; font-weight: 500; }
+.file-upload-box input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 10; }
+
+/* Buttons & Links */
+.action-panel { display: flex; gap: 1.5rem; align-items: center; justify-content: flex-start; margin-top: 3.5rem; padding-top: 2rem; border-top: 1.5px solid var(--border-navy); }
+
+.btn-submit { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: white; font-weight: 800; padding: 1.25rem 3.5rem; border-radius: 1rem; border: none; font-size: 1.15rem; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3); }
+.btn-submit:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -5px rgba(37, 99, 235, 0.4); filter: brightness(1.1); }
+
+.btn-cancel { color: var(--navy-600); font-weight: 700; text-decoration: none; padding: 1.25rem 2.5rem; border-radius: 1rem; transition: all 0.2s ease; border: 2px solid transparent; }
+.btn-cancel:hover { color: var(--navy-900); background: var(--navy-50); border-color: var(--border-navy); }
+
+/* Form Errors */
+.errorlist { color: #ef4444; list-style: none; padding: 0; margin-top: 0.75rem; font-size: 0.9rem; font-weight: 700; background: #fef2f2; padding: 0.5rem 1rem; border-radius: 0.5rem; border-left: 3px solid #ef4444; }
+</style>
+
+<div class="homework-form-container">
+    <div class="page-header-wrapper">
+        <a href="{% url 'core:teacher_dashboard' %}" class="back-link-modern">← Return to Dashboard</a>
+        <h1 class="page-headline" style="margin: 0; font-size: 2.5rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.02em;">📤 Assign Homework</h1>
+        <p class="page-subline" style="margin-top: 0.75rem; color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">Distribute new materials and assignments to your class roster securely.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+                <div class="form-row" style="margin: 0;">
+                    <label class="form-row-label" for="{{ form.student_class.id_for_label }}">🎯 Target Class Roster</label>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Which active class receives this assignment?</p>
+                    {{ form.student_class }}
+                    {{ form.student_class.errors }}
+                </div>
+
+                <div class="form-row" style="margin: 0;">
+                    <label class="form-row-label" for="{{ form.title.id_for_label }}">📝 Assignment Topic</label>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Be concise and clear.</p>
+                    {{ form.title }}
+                    {{ form.title.errors }}
+                </div>
+            </div>
+
+            <div class="form-row" style="margin-top: 2rem;">
+                <label class="form-row-label" for="{{ form.description.id_for_label }}">💬 Detailed Instructions</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+
+            <div class="form-row">
+                <label class="form-row-label" style="margin-bottom: 1rem;">📎 Core Attachment</label>
+                <div class="file-upload-box">
+                    <div class="file-upload-icon">🎓</div>
+                    <div class="file-upload-text">Click or drag a file to attach material</div>
+                    <div class="file-upload-subtext">Supports PDF Documents or High-Resolution Images (Max 5MB)</div>
+                    {{ form.file }}
+                </div>
+                {{ form.file.errors }}
+            </div>
+
+            <div class="action-panel">
+                <button type="submit" class="btn-submit">🚀 Publish to Students</button>
+                <a href="{% url 'core:teacher_dashboard' %}" class="btn-cancel">Discard Draft</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

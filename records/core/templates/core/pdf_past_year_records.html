@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Session Roster — {{ year.name }}</title>
+<style>
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: #1e293b; margin: 0; padding: 20px; }
+  .header { text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 16px; margin-bottom: 24px; }
+  .header h1 { font-size: 20px; color: #1e3a8a; margin: 0 0 4px; text-transform: uppercase; }
+  .header p  { font-size: 10px; color: #64748b; margin: 0; }
+  .section-title { font-size: 13px; font-weight: bold; color: #1e3a8a; background: #f1f5f9; padding: 6px 12px; border-left: 4px solid #1e3a8a; margin: 25px 0 10px; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  th { background: #1e3a8a; color: white; padding: 8px 10px; text-align: left; font-size: 10px; }
+  td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; font-size: 10px; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 9px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+  .info-stat { display: flex; justify-content: space-between; margin-bottom: 20px; background: #f8fafc; padding: 15px; border-radius: 8px; }
+  .stat-item { text-align: center; width: 25%; }
+  .stat-label { font-size: 9px; color: #64748b; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .stat-value { font-weight: bold; font-size: 14px; color: #1e3a8a; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>{{ principal.school_name|default:"School Management System" }}</h1>
+  <p>Historical Session Roster • Academic Year: {{ year.name }} • Generated: {{ generated_at|date:"d M Y, H:i" }}</p>
+</div>
+
+<div class="info-stat">
+  <div class="stat-item">
+    <span class="stat-label">Session Name</span>
+    <span class="stat-value">{{ year.name }}</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Total Enrollment</span>
+    <span class="stat-value">{{ students.count }} Students</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Faculty Strength</span>
+    <span class="stat-value">{{ teachers.count }} Teachers</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-label">Archive Status</span>
+    <span class="stat-value">{% if year.is_locked %}LOCKED 🔒{% else %}ACTIVE ✅{% endif %}</span>
+  </div>
+</div>
+
+<div class="section-title">👨‍🎓 Registered Students (Historical)</div>
+{% if students %}
+<table>
+  <thead>
+    <tr>
+      <th width="30">#</th>
+      <th width="150">Full Name</th>
+      <th width="80">Class Name</th>
+      <th width="60">Roll No.</th>
+      <th width="60">Admission</th>
+      <th width="200">Contact/Phone</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for student in students %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><strong>{{ student.name }}</strong><br/><small>{{ student.get_gender_display }}</small></td>
+      <td>{{ student.student_class.name }}</td>
+      <td>#{{ student.roll_number|default:"—" }}</td>
+      <td>{{ student.admission_year|default:"—" }}</td>
+      <td>{{ student.phone|default:"—" }}<br/><small>{{ student.address|default:"—"|truncatechars:40 }}</small></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p style="color:#94a3b8;font-style:italic;text-align:center;padding:20px;">No student enrollment data found for this session.</p>
+{% endif %}
+
+<div class="section-title">👨‍🏫 Faculty Assignment (Historical)</div>
+{% if teachers %}
+<table>
+  <thead>
+    <tr><th width="30">#</th><th width="200">Teacher Name</th><th width="100">Username</th><th width="150">Official Email</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    {% for teacher in teachers %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><strong>{{ teacher.full_name|default:"—" }}</strong></td>
+      <td><code>{{ teacher.user.username }}</code></td>
+      <td>{{ teacher.user.email|default:"—" }}</td>
+      <td>{% if teacher.is_active %}Active Faculty{% else %}Paused Faculty{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p style="color:#94a3b8;font-style:italic;text-align:center;padding:20px;">No faculty records found for this session.</p>
+{% endif %}
+
+<div class="footer">
+  This is a system-generated historical record for {{ principal.school_name|default:"the School" }}. Individual student marks are available via separate Report Card extracts.
+</div>
+</body>
+</html>

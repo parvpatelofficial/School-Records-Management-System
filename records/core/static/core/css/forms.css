@@ -1,0 +1,156 @@
+/* ═══════════════════════════════════════════════════════
+   FORMS — Navy & Gold Theme
+   ═══════════════════════════════════════════════════════ */
+
+.form-card {
+    text-align: left;
+}
+
+.form-card .headline {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--navy-800);
+    text-align: center;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.025em;
+}
+
+.form-card .subline {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+/* Back link */
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy-600);
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-full);
+    background: var(--navy-50);
+    border: 1px solid var(--border-navy);
+    transition: all 0.2s ease;
+}
+
+.back-link:hover {
+    background: var(--navy-100);
+    color: var(--navy-800);
+    transform: translateX(-2px);
+}
+
+/* Auth form */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.form-errors {
+    margin: 0 0 0.5rem;
+    padding: 0.85rem 1rem;
+    background: #fef2f2;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: var(--radius);
+    color: #b91c1c;
+    font-size: 0.9rem;
+    list-style: none;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    letter-spacing: 0.01em;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Inputs */
+.auth-form input[type="text"],
+.auth-form input[type="email"],
+.auth-form input[type="password"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    color: var(--text);
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.auth-form input::placeholder {
+    color: var(--text-light);
+}
+
+.auth-form input:hover {
+    border-color: var(--text-muted);
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: var(--navy-500);
+    box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
+}
+
+.field-error {
+    font-size: 0.82rem;
+    color: #b91c1c;
+    font-weight: 500;
+}
+
+/* Form buttons rely on btn class from landing.css */
+
+@media (max-width: 768px) {
+    .auth-form {
+        gap: 1.25rem;
+    }
+    
+    .form-card {
+        padding: 1.5rem;
+    }
+}
+
+.page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: var(--bg-soft);
+}
+
+#register-card, 
+#login-card,
+.dashboard-card {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+}

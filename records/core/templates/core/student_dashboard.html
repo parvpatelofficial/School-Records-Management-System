@@ -1,0 +1,245 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard — {{ student.name }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:student_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+    <a href="{% url 'core:student_notifications' %}" class="nav-link">Notifications</a>
+    <a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .student-dashboard-grid {
+        max-width: 1200px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
+    }
+
+    .section-title {
+        font-size: 0.75rem;
+        font-weight: 850;
+        color: var(--navy-700);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-title::after {
+        content: "";
+        height: 2px;
+        flex: 1;
+        background: var(--navy-50);
+    }
+
+    .info-card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .detail-item {
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 0.75rem;
+        padding: 1.25rem;
+        transition: transform 0.2s;
+    }
+
+    .detail-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .detail-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+    }
+
+    .detail-value {
+        font-size: 1.05rem;
+        font-weight: 850;
+        color: var(--navy-900);
+    }
+
+    .status-card {
+        padding: 1.5rem;
+        border-radius: 1rem;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .exam-section {
+        background: #f8fafc;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 1.25rem;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+</style>
+
+<div class="student-dashboard-grid">
+    <!-- Profile Hero -->
+    <div style="margin-bottom: 0.5rem;">
+        <h1 style="font-size: 2.25rem; font-weight: 900; color: var(--navy-900); margin: 0; letter-spacing: -0.04em;">
+            👋 Welcome back, {{ student.name }}
+        </h1>
+        <div style="display: flex; align-items: center; gap: 1rem; margin-top: 0.75rem;">
+            <span style="background: var(--grad-navy); color: white; padding: 0.35rem 0.85rem; border-radius: 50px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">
+                Class {{ student_class.name }}
+            </span>
+            <span style="color: var(--text-muted); font-weight: 600; font-size: 0.9rem;">
+                Roll Number: <strong style="color: var(--navy-800);">{{ student.roll_number|default:"—" }}</strong>
+            </span>
+        </div>
+    </div>
+
+    <!-- Quick Actions (Homework & Notifications) -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; align-items: stretch;">
+        <!-- Homework Module (Left Aligned) -->
+        <div style="background: white; border: 2px solid var(--gold-400); border-radius: 1.25rem; padding: 2rem; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
+            <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.05; transform: rotate(15deg);">🏠</div>
+            <div>
+                <div style="background: var(--gold-50); color: var(--gold-800); width: fit-content; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.65rem; font-weight: 850; text-transform: uppercase; margin-bottom: 1rem;">
+                    Education Hub
+                </div>
+                <h2 style="font-size: 1.4rem; font-weight: 850; color: var(--navy-900); margin: 0 0 0.5rem;">Active Homework</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 1.5rem; max-width: 300px;">
+                    Review your assigned tasks and submit your completed work to your subject teachers.
+                </p>
+            </div>
+            <a href="{% url 'core:student_homework_list' %}" class="btn btn-submit" style="background: var(--navy-900); color: white; text-decoration: none; display: inline-flex; justify-content: center; width: fit-content; padding: 0.85rem 2rem;">
+                View Homework →
+            </a>
+        </div>
+
+        <!-- Notification Teaser -->
+        <div style="background: white; border: 1.5px solid var(--border-navy); border-radius: 1.25rem; padding: 2rem; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="background: var(--navy-50); color: var(--navy-700); width: fit-content; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.65rem; font-weight: 850; text-transform: uppercase; margin-bottom: 1rem;">
+                    Portal Broadcast
+                </div>
+                {% if latest_notification %}
+                    <h3 style="font-size: 1.05rem; font-weight: 850; color: var(--navy-900); margin: 0 0 0.35rem;">Recent Announcement</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5;">
+                        {{ latest_notification.message }}
+                    </p>
+                {% else %}
+                    <h3 style="font-size: 1.05rem; font-weight: 850; color: var(--navy-900); margin: 0 0 0.35rem;">Inbox Clear</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">No new announcements today.</p>
+                {% endif %}
+            </div>
+            <a href="{% url 'core:student_notifications' %}" style="margin-top: 1.5rem; color: var(--navy-600); font-weight: 800; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; text-transform: uppercase;">
+                Open Registry →
+            </a>
+        </div>
+    </div>
+
+    <!-- Attendance Overview -->
+    <div>
+        <div class="section-title">Visual Audit • Attendance</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+            <!-- Summary Stats -->
+            <div style="background: var(--grad-navy); color: white; border-radius: 1.25rem; padding: 2rem; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <p style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase; opacity: 0.7; letter-spacing: 0.05em;">Presence Record</p>
+                    <h3 style="font-size: 2.5rem; font-weight: 900; margin: 0.25rem 0;">{{ present_count }} <span style="font-size: 1rem; opacity: 0.6; font-weight: 500;">/ {{ total_days }}</span></h3>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
+                    ✓
+                </div>
+            </div>
+
+            <!-- Health Bar -->
+            <div style="background: white; border: 1.5px solid var(--border-navy); border-radius: 1.25rem; padding: 1.5rem;">
+                <p class="detail-label">Session Performance</p>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-top: 1rem;">
+                    <div style="flex: 1; height: 12px; background: #f1f5f9; border-radius: 50px; overflow: hidden; display: flex;">
+                        <div style="width: {{ present_count|default:0 }}%; background: #10b981;"></div>
+                        <div style="width: {{ absent_count|default:0 }}%; background: #ef4444;"></div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 0.75rem; font-size: 0.75rem; font-weight: 800;">
+                    <span style="color: #059669;">{{ present_count }} Present</span>
+                    <span style="color: #dc2626;">{{ absent_count }} Absent</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Registry (Details) -->
+    <div>
+        <div class="section-title">Identity Registry • Personal Profile</div>
+        <div class="info-card-grid">
+            <div class="detail-item">
+                <p class="detail-label">Student Identity</p>
+                <p class="detail-value">{{ student.name }}</p>
+            </div>
+            <div class="detail-item">
+                <p class="detail-label">Gender</p>
+                <p class="detail-value">{{ student.get_gender_display|default:"—" }}</p>
+            </div>
+            <div class="detail-item">
+                <p class="detail-label">Birth Registry</p>
+                <p class="detail-value">{{ student.date_of_birth|date:"d M Y"|default:"—" }}</p>
+            </div>
+            <div class="detail-item">
+                <p class="detail-label">Enrolment Year</p>
+                <p class="detail-value">{{ student.admission_year|default:"—" }}</p>
+            </div>
+            {% if student.phone %}
+            <div class="detail-item">
+                <p class="detail-label">Parental Contact</p>
+                <p class="detail-value">{{ student.phone }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Performance Matrix (Exam Marks) -->
+    <div>
+        <div class="section-title">Performance Matrix • Exam Results</div>
+        {% if marks_by_exam %}
+            {% for exam_type, marks in marks_by_exam.items %}
+                <div class="exam-section">
+                    <h3 style="font-size: 1rem; font-weight: 850; color: var(--navy-900); margin: 0 0 1.5rem; display: flex; align-items: center; gap: 0.75rem;">
+                        <span style="background: var(--navy-900); color: white; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.7rem;">
+                            {{ exam_type }}
+                        </span>
+                        {% if exam_type == 'UT1' %}Unit Test 1{% elif exam_type == 'MID' %}Mid Term Examination{% elif exam_type == 'UT2' %}Unit Test 2{% elif exam_type == 'FIN' %}Final Achievement Exam{% endif %}
+                    </h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem;">
+                        {% for mark in marks %}
+                            <div style="background: white; padding: 1.25rem; border-radius: 0.85rem; border: 1px solid var(--border-navy); position: relative;">
+                                <p style="font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">{{ mark.subject }}</p>
+                                <div style="display: flex; align-items: baseline; gap: 0.35rem; margin-top: 0.5rem;">
+                                    <span style="font-size: 1.75rem; font-weight: 900; color: var(--navy-900);">{{ mark.marks }}</span>
+                                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">/100</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="background: white; border: 2px dashed var(--border-navy); border-radius: 1.25rem; padding: 4rem; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📊</div>
+                <h3 style="font-size: 1.25rem; font-weight: 850; color: var(--navy-900); margin: 0;">Evaluation In-Progress</h3>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">Official marks have not been uploaded for the current session.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

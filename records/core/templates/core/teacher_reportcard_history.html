@@ -1,0 +1,80 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Report Card History{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+    <a href="{% url 'core:teacher_dashboard' %}" class="back-link">← Dashboard</a>
+    <h1 class="headline">📋 Report Card History</h1>
+    <p class="subline" style="margin-bottom: 1.5rem;">Select year and class to view student report cards.</p>
+
+    <div class="dashboard-card" style="margin-bottom: 2rem;">
+        <form method="get" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: flex-end;">
+            <div>
+                <label for="year" style="font-weight: 600; display: block; margin-bottom: 0.5rem;">📅 Year:</label>
+                <input type="number" name="year" id="year" value="{{ year|default:'' }}" placeholder="e.g. 2024"
+                       style="width: 100%; padding: 0.7rem 0.9rem; border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: 1rem;">
+            </div>
+
+            <div>
+                <label for="class" style="font-weight: 600; display: block; margin-bottom: 0.5rem;">🎓 Class:</label>
+                <select name="class" id="class" style="width: 100%; padding: 0.7rem 0.9rem; border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: 1rem; cursor: pointer;">
+                    <option value="">-- Select Class --</option>
+                    {% for c in classes %}
+                        <option value="{{ c.id }}" {% if selected_class and selected_class.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-link" style="font-weight: 600;">🔍 Filter</button>
+        </form>
+    </div>
+
+    {% if selected_class %}
+        <div class="dashboard-card">
+            {% if students %}
+                <div style="margin-bottom: 1rem;">
+                    <h3 style="margin: 0 0 0.5rem; color: var(--blue-800);">Class {{ selected_class.name }}{% if year %} - Year {{ year }}{% endif %}</h3>
+                    <p style="margin: 0; color: var(--text-muted);">{{ students.count }} student{{ students.count|pluralize }} found</p>
+                </div>
+                <div class="table-wrapper"><table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Roll Number</th>
+                            <th>Year</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                            <tr>
+                                <td>{{ s.name }}</td>
+                                <td>{{ s.roll_number|default:"—" }}</td>
+                                <td>{{ s.admission_year|default:"—" }}</td>
+                                <td>
+                                    <a href="{% url 'core:teacher_reportcard_view' selected_class.id s.id %}{% if year %}?year={{ year }}{% endif %}" class="btn-link" style="font-size: 0.9rem;">View →</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table></div>
+            {% else %}
+                <div style="padding: 2rem; text-align: center; background: var(--bg-soft); border-radius: var(--radius);">
+                    <p style="margin: 0; color: var(--text-muted); font-size: 1rem;">ℹ️ No students found for this class{% if year %} in year {{ year }}{% endif %}.</p>
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="dashboard-card" style="padding: 2rem; text-align: center; background: var(--bg-soft); border-radius: var(--radius);">
+            <p style="margin: 0; color: var(--text-muted); font-size: 1rem;">👆 Select a class to view student report cards.</p>
+        </div>
+    {% endif %}
+{% endblock %}
+

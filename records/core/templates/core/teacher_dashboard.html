@@ -1,0 +1,206 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard — School Records{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_notifications' %}" class="nav-link" id="nav-notifications">Notifications</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-main {
+        padding: 1.5rem 0;
+    }
+    .premium-hero {
+        margin-top: 0;
+    }
+</style>
+
+<!-- ── HERO SECTION ── -->
+<div class="premium-hero" style="padding: 1.25rem 1.5rem; background: white; border-radius: 0.75rem; border: 1.5px solid var(--border-navy); box-shadow: var(--shadow-sm); margin-bottom: 2rem;">
+    <div class="premium-hero-content" style="color: var(--navy-900);">
+        <!-- Session Info Bar -->
+        {% if active_year %}
+        <div style="display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+            <div style="background: var(--navy-50); padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.7rem; font-weight: 700; border: 1px solid var(--border-navy); color: var(--navy-700); display: flex; align-items: center; gap: 0.35rem;">
+                <span style="font-size: 0.8rem;">📅</span> {{ active_year.name }}
+            </div>
+            {% if active_year.is_locked %}
+            <div style="background: #fee2e2; color: #991b1b; padding: 0.2rem 0.75rem; border-radius: 50px; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; gap: 0.25rem;">
+                <span>🔒</span> Locked (Read Only)
+            </div>
+            {% else %}
+            <div style="background: #d1fae5; color: #065f46; padding: 0.2rem 0.75rem; border-radius: 50px; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; gap: 0.25rem;">
+                <span>✅</span> Session Active
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1.5rem;">
+            <!-- Core Identity -->
+            <div style="flex: 1; min-width: 250px;">
+                <h1 class="premium-hero-title" style="font-size: 1.35rem; margin-bottom: 0.25rem; font-weight: 800; color: var(--navy-900); letter-spacing: -0.01em;">
+                    Welcome, {% if teacher.full_name %}{{ teacher.full_name }}{% else %}{{ teacher.user.username }}{% endif %}
+                </h1>
+                <p class="premium-hero-subtitle" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0; line-height: 1.3; font-weight: 500;">
+                    Ready to manage your class and inspire your students today?
+                </p>
+            </div>
+
+            <!-- Profile Badge -->
+            <div style="background: var(--navy-50); border: 1.5px solid var(--border-navy); padding: 0.5rem 1rem; border-radius: 0.75rem; display: flex; align-items: center; gap: 0.75rem;">
+                {% if teacher.photo %}
+                <div style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-navy); flex-shrink: 0;">
+                    <img src="{{ teacher.photo.url }}" alt="Profile" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                {% else %}
+                <div style="width: 40px; height: 40px; background: var(--grad-navy); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; color: white;">
+                    👨‍🏫
+                </div>
+                {% endif %}
+                <div>
+                    <div style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Role</div>
+                    <div style="font-size: 0.9rem; font-weight: 800; color: var(--navy-900);">Faculty Member</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: DAILY ACADEMIC CORE ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon">📓</div>
+        <div class="partition-info">
+            <h2>Academic Operations</h2>
+            <p>Manage daily attendance, record examination marks, and generate report cards.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">✅</div>
+            <h3>Take Attendance</h3>
+            <p class="dash-card-desc">Mark today's student attendance for your class quickly and accurately.</p>
+            <a href="{% url 'core:teacher_attendance_select' %}" class="btn-link">Take Attendance →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">📝</div>
+            <h3>Record Marks</h3>
+            <p class="dash-card-desc">Enter student exam marks. These will be reviewed by the principal.</p>
+            <a href="{% url 'core:teacher_marks_select_class' %}" class="btn-link btn-link-gold">Enter Marks →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">📊</div>
+            <h3>Report Cards</h3>
+            <p class="dash-card-desc">Track performance markers and generate formal report cards.</p>
+            <a href="{% url 'core:teacher_reportcard_select_class' %}" class="btn-link btn-link-gold">View Reports →</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: STUDENT & CLASS MANAGEMENT ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon">👥</div>
+        <div class="partition-info">
+            <h2>Student Management</h2>
+            <p>Maintain precise records, handle admissions, and manage portal access.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">📋</div>
+            <h3>Student Records</h3>
+            <p class="dash-card-desc">View comprehensive profiles, contact info, and academic history.</p>
+            <a href="{% url 'core:teacher_student_list' %}" class="btn-link">Browse Registry →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">✨</div>
+            <h3>New Admissions</h3>
+            <p class="dash-card-desc">Register new students directly into your assigned classes.</p>
+            <a href="{% url 'core:teacher_add_student' %}" class="btn-link">Add Student →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">🔐</div>
+            <h3>Student Accounts</h3>
+            <p class="dash-card-desc">Generate login credentials for students to access their records.</p>
+            <a href="{% url 'core:teacher_student_accounts' %}" class="btn-link">Manage Logins →</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: CURRICULUM & HOMEWORK ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon">📚</div>
+        <div class="partition-info">
+            <h2>Academics & Content</h2>
+            <p>Configure subjects and manage the daily homework workflow.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card premium-card card-navy">
+            <div class="card-icon-wrapper">📚</div>
+            <h3>Subject Catalog</h3>
+            <p class="dash-card-desc">Manage the list of subjects taught in your assigned classes.</p>
+            <a href="{% url 'core:teacher_add_subject' %}" class="btn-link">Manage Subjects →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">📤</div>
+            <h3>Assign Homework</h3>
+            <p class="dash-card-desc">Upload instructions and materials for new homework assignments.</p>
+            <a href="{% url 'core:teacher_homework_upload' %}" class="btn-link btn-link-gold">Upload Material →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-gold">
+            <div class="card-icon-wrapper">🔎</div>
+            <h3>Check Submissions</h3>
+            <p class="dash-card-desc">Review and approve student homework submissions in real-time.</p>
+            <a href="{% url 'core:teacher_homework_check' %}" class="btn-link btn-link-gold">Review Submissions →</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── SECTION: COMMUNICATION & ARCHIVES ── -->
+<div class="partition-container">
+    <div class="partition-header">
+        <div class="partition-icon">📢</div>
+        <div class="partition-info">
+            <h2>Announcement & History</h2>
+            <p>Broadcast updates to your class and review historical attendance.</p>
+        </div>
+    </div>
+
+    <div class="dashboard-grid" style="grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+        <div class="dashboard-card premium-card card-gold" style="border-left-color: #ea580c; max-width: 380px; margin: 0;">
+            <div class="card-icon-wrapper" style="background: #fff7ed; color: #ea580c;">🔔</div>
+            <h3>Student Broadcast</h3>
+            <p class="dash-card-desc">Push important notices or urgency alerts to all your class students.</p>
+            <a href="{% url 'core:teacher_upload_notification' %}" class="btn-link" style="background: #ea580c; border-color: #ea580c; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3);">Send Update →</a>
+        </div>
+
+        <div class="dashboard-card premium-card card-navy" style="max-width: 380px; margin: 0;">
+            <div class="card-icon-wrapper">📅</div>
+            <h3>Attendance Archive</h3>
+            <p class="dash-card-desc">Access summaries and detailed logs of past attendance records.</p>
+            <a href="{% url 'core:teacher_attendance_history' %}" class="btn-link">View Logs →</a>
+        </div>
+        
+        <div class="spacer" style="display: none;"></div>
+    </div>
+</div>
+
+{% endblock %}

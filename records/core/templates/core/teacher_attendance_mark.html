@@ -1,0 +1,174 @@
+{% extends 'core/base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Mark Attendance — Class {{ student_class.name }}{% endblock %}
+
+{% block nav_dashboard_url %}{% url 'core:teacher_dashboard' %}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'core:teacher_notifications' %}" class="nav-link">Notifications</a>
+<a href="{% url 'core:logout' %}" class="nav-link nav-logout" id="nav-logout-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<style>
+    .attendance-status-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: pointer;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        border: 2px solid #e5e7eb;
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+    /* Style for Present */
+    .status-input-p:checked + .label-p {
+        background: #d1fae5;
+        color: #065f46;
+        border-color: #10b981;
+        box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Style for Absent */
+    .status-input-a:checked + .label-a {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #ef4444;
+        box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
+    }
+
+    .status-input {
+        display: none;
+    }
+
+    .attendance-table-wrapper {
+        background: white;
+        border: 1.5px solid var(--border-navy);
+        border-radius: 0.75rem;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 2rem;
+    }
+
+    .attendance-row:hover {
+        background: var(--navy-50) !important;
+    }
+
+    .lock-banner {
+        background: #fffbeb;
+        border: 1.5px solid #fbbf24;
+        color: #92400e;
+        padding: 1.25rem 1.5rem;
+        border-radius: 0.75rem;
+        margin-bottom: 2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+</style>
+
+<!-- Header & Context -->
+<div style="margin-bottom: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <div>
+            <a href="{% url 'core:teacher_attendance_select' %}" class="btn-xs btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem;">
+                ← Change Selection
+            </a>
+            <h1 style="font-size: 1.75rem; font-weight: 850; color: var(--navy-900); margin: 0; letter-spacing: -0.02em;">
+                Mark Attendance
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 500; margin-top: 0.25rem;">
+                Recording presence for <strong style="color: var(--navy-700);">Class {{ student_class.name }}</strong> on <strong style="color: var(--navy-700);">{{ date }}</strong>
+            </p>
+        </div>
+        
+        <div style="background: white; border: 1.5px solid var(--border-navy); padding: 0.75rem 1.5rem; border-radius: 0.75rem; text-align: center;">
+            <div style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.1rem;">Roster Size</div>
+            <div style="font-size: 1.25rem; font-weight: 850; color: var(--navy-900);">{{ students|length }} Students</div>
+        </div>
+    </div>
+
+    {% if is_locked %}
+    <div class="lock-banner">
+        <div style="font-size: 1.5rem;">🔒</div>
+        <div>
+            <h4 style="margin: 0; font-weight: 800; font-size: 1rem;">Record Locked</h4>
+            <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; line-height: 1.4;">
+                This attendance log is finalized. Modifications require administrator privileges. Contact the principal for revisions.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <form method="post" {% if is_locked %}style="opacity: 0.75; pointer-events: none;"{% endif %}>
+        {% csrf_token %}
+        <div class="attendance-table-wrapper">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--navy-50); border-bottom: 1.5px solid var(--border-navy);">
+                        <th style="padding: 1rem 1.75rem; text-align: left; font-size: 0.75rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Roll</th>
+                        <th style="padding: 1rem 1.75rem; text-align: left; font-size: 0.75rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Student Name</th>
+                        <th style="padding: 1rem 1.75rem; text-align: right; font-size: 0.75rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase;">Daily Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr class="attendance-row" style="border-bottom: 1px solid var(--border-navy); background: white;">
+                        <td style="padding: 1rem 1.75rem; font-size: 0.95rem; font-weight: 700; color: var(--navy-800);">
+                            {{ s.roll_number|default:"—" }}
+                        </td>
+                        <td style="padding: 1rem 1.75rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 32px; height: 32px; background: var(--navy-100); border: 1px solid var(--border-navy); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                                    👤
+                                </div>
+                                <div style="font-weight: 700; color: var(--navy-900); font-size: 0.95rem;">{{ s.name }}</div>
+                            </div>
+                        </td>
+                        <td style="padding: 1rem 1.75rem; text-align: right;">
+                            <div style="display: inline-flex; gap: 0.5rem; justify-content: flex-end;">
+                                <!-- Present Toggle -->
+                                <input type="radio" name="att_{{ s.id }}" value="P" id="p_{{ s.id }}" class="status-input status-input-p"
+                                       {% if s.id in existing_present_ids or s.id not in existing_absent_ids %}checked{% endif %}
+                                       {% if is_locked %}disabled{% endif %}>
+                                <label for="p_{{ s.id }}" class="attendance-status-label label-p">
+                                    Present
+                                </label>
+
+                                <!-- Absent Toggle -->
+                                <input type="radio" name="att_{{ s.id }}" value="A" id="a_{{ s.id }}" class="status-input status-input-a"
+                                       {% if s.id in existing_absent_ids %}checked{% endif %}
+                                       {% if is_locked %}disabled{% endif %}>
+                                <label for="a_{{ s.id }}" class="attendance-status-label label-a">
+                                    Absent
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem; padding-bottom: 4rem;">
+            {% if not is_locked %}
+            <div style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">
+                Review all students before committing selection.
+            </div>
+            <button type="submit" class="btn btn-submit" style="min-width: 200px; font-weight: 800; letter-spacing: 0.02em;">
+                Commit Attendance Records →
+            </button>
+            {% else %}
+            <button type="button" class="btn btn-submit" disabled style="background: var(--navy-200); color: var(--navy-500); cursor: not-allowed; min-width: 200px;">
+                Records Locked
+            </button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+{% endblock %}
